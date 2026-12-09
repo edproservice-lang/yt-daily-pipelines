@@ -1,0 +1,67 @@
+name: Curious Canine pinned comment
+
+on:
+  schedule:
+    - cron: "50 17 * * *"
+    - cron: "30 18 * * *"
+  workflow_dispatch:
+
+jobs:
+  comment:
+    if: vars.PIPELINE_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: write
+    env:
+      TZ: America/Sao_Paulo
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          pip install google-api-python-client google-auth
+
+      - name: Setup environment and secrets
+        run: |
+          bash setup/setup_env.sh curiouscanine
+        env:
+          YT_TOKEN_CURIOUSCANINE: ${{ secrets.YT_TOKEN_CURIOUSCANINE }}
+
+      - name: Set Date
+        run: |
+          DATE="$(date +%F)"
+          echo "DATE=$DATE" >> $GITHUB_ENV
+
+      - name: Post Comment if Uploaded
+        run: |
+          STATE_DIR="state/curiouscanine/$DATE"
+          if [ -f "$STATE_DIR/uploads.json" ]; then
+            python curiouscanine/post_comment.py "$STATE_DIR"
+            git config user.name "pipeline-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state || true
+            git diff --staged --quiet || git commit -m "curiouscanine comment $DATE"
+            for i in 1 2 3; do
+              git pull --rebase --autostash && git push && break || sleep 5
+            done
+          else
+            echo "uploads.json not found for $DATE, skipping comment."
+          fi
+
+      - name: Create Issue on Failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create pipeline-failure --color B60205 --force || true
+          gh issue create --label pipeline-failure --title "Curious Canine comment failed ${{ env.DATE }}" --body "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

@@ -1,0 +1,5 @@
+work/
+music-library/*/*.mp3
+__pycache__/
+*.pyc
+.tasks/

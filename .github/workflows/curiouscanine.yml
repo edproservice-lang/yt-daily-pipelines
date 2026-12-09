@@ -1,0 +1,145 @@
+name: Curious Canine daily
+
+on:
+  schedule:
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "build everything but do not upload or commit state"
+        type: boolean
+        default: true
+      date:
+        description: "Date YYYY-MM-DD (optional)"
+        type: string
+        required: false
+      topic:
+        description: "Topic (optional)"
+        type: string
+        required: false
+
+concurrency:
+  group: curiouscanine
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || vars.PIPELINE_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      contents: write
+      issues: write
+      models: read
+    env:
+      TZ: America/Sao_Paulo
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_TVRECEITAS }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+      TOPIC: ${{ inputs.topic }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements-cc.txt
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: |
+          pip install -r requirements-cc.txt
+
+      - name: Cache Hugging Face / Whisper models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small-v1
+
+      - name: Setup environment and secrets
+        run: |
+          bash setup/setup_env.sh curiouscanine
+        env:
+          YT_TOKEN_CURIOUSCANINE: ${{ secrets.YT_TOKEN_CURIOUSCANINE }}
+          GEMINI_API_KEY_TVRECEITAS: ${{ secrets.GEMINI_API_KEY_TVRECEITAS }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          UNSPLASH_KEY_FILE: ${{ secrets.UNSPLASH_KEY_FILE }}
+          MUSIC_KEY: ${{ secrets.MUSIC_KEY }}
+
+      - name: Set Date and Workdir
+        run: |
+          DATE="${{ inputs.date }}"
+          if [ -z "$DATE" ]; then
+            DATE="$(date +%F)"
+          fi
+          echo "DATE=$DATE" >> $GITHUB_ENV
+          WORK="$GITHUB_WORKSPACE/work/curiouscanine/$DATE"
+          echo "WORK=$WORK" >> $GITHUB_ENV
+
+      - name: Run Curious Canine Pipeline
+        run: |
+          if [ -n "${TOPIC:-}" ]; then
+            python curiouscanine/cc_daily.py --date "$DATE" --workdir "$WORK" --topic "$TOPIC"
+          else
+            python curiouscanine/cc_daily.py --date "$DATE" --workdir "$WORK"
+          fi
+
+      - name: Upload Episode
+        run: |
+          if [ "$DRY" = "true" ]; then
+            python desfecho/pipeline/yt_upload.py episode "$WORK" --channel curiouscanine --dry-run || true
+          else
+            python desfecho/pipeline/yt_upload.py episode "$WORK" --channel curiouscanine || exit_code=$?
+            if [ "${exit_code:-0}" -ne 0 ] && [ "${exit_code:-0}" -ne 3 ]; then
+              exit "$exit_code"
+            fi
+          fi
+
+      - name: Save State and Push
+        if: always() && env.DRY == 'false'
+        run: |
+          mkdir -p state/curiouscanine/$DATE
+          for f in meta.json uploads.json summary.json script.json extra.json; do
+            if [ -f "$WORK/$f" ]; then
+              cp "$WORK/$f" state/curiouscanine/$DATE/
+            fi
+          done
+          git config user.name "pipeline-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state music-library/*/used.log || true
+          git diff --staged --quiet || git commit -m "curiouscanine $DATE"
+          for i in 1 2 3; do
+            git pull --rebase --autostash && git push && break || sleep 5
+          done
+
+      - name: Upload Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: curiouscanine-${{ env.DATE }}
+          path: |
+            ${{ env.WORK }}/long.mp4
+            ${{ env.WORK }}/short*.mp4
+            ${{ env.WORK }}/thumb.jpg
+            ${{ env.WORK }}/meta.json
+            ${{ env.WORK }}/summary.json
+          retention-days: 3
+          if-no-files-found: ignore
+
+      - name: Create Issue on Failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create pipeline-failure --color B60205 --force || true
+          gh issue create --label pipeline-failure --title "Curious Canine pipeline failed ${{ env.DATE }}" --body "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (dry_run=$DRY)"

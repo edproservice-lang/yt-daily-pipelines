@@ -1,0 +1,15 @@
+edge-tts
+faster-whisper
+numpy
+pillow
+requests
+cryptography
+google-api-python-client
+google-auth
+google-auth-oauthlib
+google-auth-httplib2
+diffusers==0.43.0
+transformers
+accelerate
+safetensors
+huggingface_hub

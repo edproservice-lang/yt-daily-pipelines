@@ -1,0 +1,671 @@
+#!/usr/bin/env python3
+# Curious Canine can upload with --channel curiouscanine once ~/.secrets/curiouscanine-youtube-token.json exists; the daily canine routine is not switched yet.
+import argparse
+import json
+import os
+import sys
+import time
+from datetime import datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from google.oauth2.credentials import Credentials
+from google.auth.transport.requests import Request
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+from googleapiclient.errors import HttpError
+
+EXIT_OK = 0
+EXIT_ERROR = 2
+EXIT_FORCED_PRIVATE = 3
+
+TEMPLATES = {
+    "desfecho": {
+        "long": (13, 0, 0),
+        "shorts": [
+            (16, 30, 0),
+            (20, 0, 0),
+            (23, 30, 0),
+            (7, 30, 1),
+            (11, 0, 1),
+        ]
+    },
+    "curiouscanine": {
+        "long": (14, 30, 0),
+        "shorts": [
+            (17, 30, 0),
+            (21, 0, 0),
+            (0, 30, 1),
+            (10, 0, 1),
+            (13, 15, 1),
+        ]
+    }
+}
+
+def get_credentials(token_path=None, channel=None):
+    if not token_path:
+        token_path = os.environ.get("YOUTUBE_TOKEN_PATH")
+    if not token_path and channel:
+        if channel == "curiouscanine":
+            token_path = os.path.expanduser("~/.secrets/curiouscanine-youtube-token.json")
+        else:
+            token_path = os.path.expanduser("~/.secrets/desfecho-youtube-token.json")
+    if not token_path:
+        token_path = os.path.expanduser("~/.secrets/desfecho-youtube-token.json")
+    else:
+        token_path = os.path.expanduser(token_path)
+
+    if not os.path.exists(token_path):
+        raise FileNotFoundError(f"Token file not found at {token_path}")
+    creds = Credentials.from_authorized_user_file(token_path)
+    if creds and creds.expired and creds.refresh_token:
+        try:
+            creds.refresh(Request())
+            fd = os.open(token_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w") as f:
+                f.write(creds.to_json())
+        except Exception as e:
+            print(f"Error refreshing token: {e}", file=sys.stderr)
+            raise
+    return creds
+
+
+def is_desfecho_channel(channel):
+    """True for Desfecho, including the default when --channel is omitted."""
+    return channel != "curiouscanine"
+
+def parse_tags(tags):
+    if isinstance(tags, str):
+        return [t.strip() for t in tags.split(",") if t.strip()]
+    elif isinstance(tags, list):
+        return [str(t).strip() for t in tags if str(t).strip()]
+    return []
+
+def ensure_shorts(text, is_title=True):
+    if not text:
+        text = "Shorts" if is_title else "#Shorts"
+    if "#shorts" not in text.lower():
+        text = text.strip() + " #shorts"
+    return text
+
+def plan_publish_times(channel, now=None, n_shorts=5):
+    tz = ZoneInfo("America/Sao_Paulo")
+    if now is None:
+        now = datetime.now(tz)
+    elif isinstance(now, str):
+        now = datetime.fromisoformat(now)
+        if now.tzinfo is None:
+            now = now.replace(tzinfo=tz)
+        else:
+            now = now.astimezone(tz)
+    elif now.tzinfo is None:
+        now = now.replace(tzinfo=tz)
+    else:
+        now = now.astimezone(tz)
+
+    ch = "curiouscanine" if channel == "curiouscanine" else "desfecho"
+    tpl = TEMPLATES[ch]
+    d = now.date()
+    lead = timedelta(minutes=10)
+
+    lh, lm, ld = tpl["long"]
+    long_slot = datetime(d.year, d.month, d.day, lh, lm, tzinfo=tz) + timedelta(days=ld)
+
+    long_scheduled = False
+    long_publish_dt = None
+
+    if long_slot >= now + lead:
+        long_scheduled = True
+        long_publish_dt = long_slot
+    else:
+        long_scheduled = False
+        long_publish_dt = now
+
+    shorts_plan = []
+    prev_dt = None
+
+    for idx, (sh, sm, sd) in enumerate(tpl["shorts"][:n_shorts], 1):
+        slot_date = d + timedelta(days=sd)
+        slot_dt = datetime(slot_date.year, slot_date.month, slot_date.day, sh, sm, tzinfo=tz)
+
+        min_dt = now + lead
+        if prev_dt is not None:
+            min_dt = max(min_dt, prev_dt + timedelta(hours=3))
+
+        cand = max(slot_dt, min_dt)
+
+        long_actual_dt = long_slot if long_scheduled else now
+        if abs(cand - long_actual_dt) < timedelta(minutes=15):
+            if cand >= long_actual_dt:
+                cand = max(cand, long_actual_dt + timedelta(minutes=15))
+            else:
+                cand = min(cand, long_actual_dt - timedelta(minutes=15))
+                cand = max(cand, min_dt)
+
+        shorts_plan.append({
+            "index": idx,
+            "template_slot": slot_dt.isoformat(),
+            "publish_dt": cand.isoformat(),
+            "publish_at": cand.isoformat()
+        })
+        prev_dt = cand
+
+    return {
+        "channel": ch,
+        "now": now.isoformat(),
+        "long": {
+            "scheduled": long_scheduled,
+            "publish_dt": long_publish_dt.isoformat() if long_scheduled and long_publish_dt else None,
+            "publish_at": long_publish_dt.isoformat() if long_scheduled and long_publish_dt else None,
+            "immediate": not long_scheduled
+        },
+        "shorts": shorts_plan
+    }
+
+def resolve_path(outdir, path_str):
+    if not path_str:
+        return None
+    p = Path(path_str)
+    if p.is_absolute():
+        return p
+    p_out = outdir / path_str
+    if p_out.exists():
+        return p_out
+    return p
+
+def upload_video(yt, file, title, description, tags, category_id="24", privacy="public", thumbnail=None, lang="pt-BR", contains_synthetic_media=False, publish_at=None):
+    tags_list = parse_tags(tags)
+    title = title[:100]
+    description = description[:4900]
+    
+    status = {
+        "privacyStatus": "private" if publish_at else privacy,
+        "selfDeclaredMadeForKids": False,
+        "embeddable": True
+    }
+    if publish_at:
+        status["publishAt"] = publish_at
+    if contains_synthetic_media:
+        status["containsSyntheticMedia"] = True
+    body = {
+        "snippet": {
+            "title": title,
+            "description": description,
+            "tags": tags_list,
+            "categoryId": category_id,
+            "defaultLanguage": lang,
+            "defaultAudioLanguage": lang
+        },
+        "status": status
+    }
+    
+    media_file_upload = MediaFileUpload(file, chunksize=8*1024*1024, resumable=True, mimetype="video/mp4")
+    request = yt.videos().insert(part="snippet,status", body=body, media_body=media_file_upload)
+    
+    response = None
+    retries = 0
+    while response is None:
+        try:
+            status_chunk, response = request.next_chunk()
+            if status_chunk:
+                print(f"Upload progress: {int(status_chunk.progress() * 100)}%", flush=True)
+        except (HttpError, ConnectionError, OSError) as e:
+            status_code = getattr(e, 'resp', None) and getattr(e.resp, 'status', None)
+            if isinstance(e, HttpError) and status_code not in (500, 502, 503, 504):
+                raise
+            retries += 1
+            if retries > 8:
+                raise
+            sleep_time = 2 ** retries
+            print(f"Upload error {e}, retrying in {sleep_time}s (attempt {retries}/8)...", flush=True)
+            time.sleep(sleep_time)
+            continue
+        except Exception:
+            raise
+            
+    vid = response.get("id")
+    
+    if thumbnail and Path(thumbnail).exists():
+        try:
+            yt.thumbnails().set(
+                videoId=vid,
+                media_body=MediaFileUpload(thumbnail, mimetype="image/jpeg")
+            ).execute()
+        except HttpError as e:
+            print(f"Warning: Failed to set thumbnail for {vid}: {e}", file=sys.stderr)
+            
+    try:
+        res = yt.videos().list(part="status", id=vid).execute()
+        items = res.get("items", [])
+        st = items[0]["status"] if items else {}
+        actual = st.get("privacyStatus", "private" if publish_at else privacy)
+        actual_publish_at = st.get("publishAt")
+    except Exception:
+        actual = "private" if publish_at else privacy
+        actual_publish_at = publish_at
+        
+    forced_private = (not publish_at and privacy == "public" and actual == "private")
+    if forced_private:
+        print(f"FORCED_PRIVATE: YouTube set video {vid} to private (unaudited API project); flip to public in Studio", flush=True)
+        
+    result = {
+        "id": vid,
+        "url": f"https://youtu.be/{vid}",
+        "requested": privacy,
+        "privacy": actual,
+        "forced_private": forced_private
+    }
+    if publish_at:
+        result["publishAt"] = actual_publish_at or publish_at
+        result["publish_at"] = actual_publish_at or publish_at
+    return result
+
+def cmd_video(args):
+    creds = get_credentials(token_path=args.token, channel=args.channel)
+    yt = build("youtube", "v3", credentials=creds)
+    
+    title = args.title
+    description = args.description or ""
+    tags = args.tags or ""
+    
+    lang = args.lang
+    if not lang:
+        lang = "en-US" if args.channel == "curiouscanine" else "pt-BR"
+
+    lead_in = "▶️ Full video below: {url}" if lang.startswith("en") else "▶️ Vídeo completo abaixo / Full video below: {url}"
+
+    if args.short:
+        if "#shorts" not in title.lower():
+            title = title.strip() + " #shorts"
+        if "#shorts" not in description.lower():
+            description = description.strip() + " #shorts"
+        if args.full_url:
+            description = f"{lead_in.format(url=args.full_url)}\n\n{description}"
+            
+    result = upload_video(
+        yt,
+        file=args.file,
+        title=title,
+        description=description,
+        tags=tags,
+        category_id=args.category,
+        privacy=args.privacy,
+        thumbnail=args.thumbnail,
+        lang=lang,
+        contains_synthetic_media=is_desfecho_channel(args.channel),
+        publish_at=args.publish_at,
+    )
+    
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if result.get("forced_private"):
+        sys.exit(EXIT_FORCED_PRIVATE)
+    sys.exit(EXIT_OK)
+
+def cmd_episode(args):
+    outdir = Path(args.outdir)
+    meta_path = outdir / "meta.json"
+    uploads_path = outdir / "uploads.json"
+    
+    if not meta_path.exists():
+        raise FileNotFoundError(f"Missing {meta_path}")
+        
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    is_canine_layout = "long" in meta and isinstance(meta["long"], dict)
+    
+    if is_canine_layout:
+        long_info = meta["long"]
+        video_file = resolve_path(outdir, long_info.get("file"))
+        thumbnail_file = resolve_path(outdir, long_info.get("thumbnail") or long_info.get("thumb"))
+        title = long_info.get("title")
+        description = long_info.get("description", "")
+        tags = long_info.get("tags", [])
+        shorts_list = meta.get("shorts", [])
+        lang = args.lang or long_info.get("language") or long_info.get("lang") or ("en-US" if args.channel == "curiouscanine" else "pt-BR")
+    else:
+        shorts_meta_path = outdir / "shorts" / "shorts_meta.json"
+        if not shorts_meta_path.exists():
+            raise FileNotFoundError(f"Missing {shorts_meta_path}")
+        shorts_meta = json.loads(shorts_meta_path.read_text(encoding="utf-8"))
+        
+        video_file = resolve_path(outdir, meta.get("video"))
+        thumbnail_file = resolve_path(outdir, meta.get("thumbnail"))
+        title = meta.get("title")
+        description = meta.get("description", "")
+        tags = meta.get("tags", [])
+        shorts_list = shorts_meta.get("shorts", [])
+        lang = args.lang
+        if not lang:
+            lang = "en-US" if args.channel == "curiouscanine" else "pt-BR"
+
+    lead_in = "▶️ Full video below: {url}" if lang.startswith("en") else "▶️ Vídeo completo abaixo / Full video below: {url}"
+    
+    plan = plan_publish_times(args.channel) if args.schedule else None
+
+    if args.dry_run:
+        print(f"[DRY-RUN] Validating files for episode in {outdir}")
+        if not video_file or not Path(video_file).exists():
+            raise FileNotFoundError(f"Full video file not found: {video_file}")
+        if thumbnail_file and not Path(thumbnail_file).exists():
+            raise FileNotFoundError(f"Thumbnail file not found: {thumbnail_file}")
+        print(f"Planned Full Video Title: {title[:100] if title else ''}")
+        print(f"Planned Full Video Description (first line): {description.splitlines()[0] if description else ''}")
+        print(f"Planned Full Video Tags: {tags}")
+        print(f"Planned Full Video Thumbnail: {thumbnail_file}")
+        
+        if is_canine_layout:
+            long_info = meta["long"]
+            playlist_title = long_info.get("playlist")
+            if playlist_title:
+                print(f"Planned Playlist: {playlist_title}")
+            pinned_comment = meta.get("pinned_comment") or long_info.get("pinned_comment")
+            if pinned_comment:
+                print(f"Planned Pinned Comment (first 80 chars): {pinned_comment[:80]}")
+        
+        if plan:
+            print(f"Scheduling Channel: {plan['channel']}")
+            long_p = plan["long"]
+            if long_p["scheduled"]:
+                print(f"  Long Video Publish Time: {long_p['publish_dt']} (RFC3339: {long_p['publish_at']})")
+            else:
+                print(f"  Long Video: Immediate public (slot passed or too soon)")
+        else:
+            print(f"  Scheduling: disabled (--no-schedule)")
+        
+        for idx, s in enumerate(shorts_list, 1):
+            s_file = resolve_path(outdir, s.get("file"))
+            if not s_file or not s_file.exists():
+                raise FileNotFoundError(f"Short video file {idx} not found: {s.get('file')}")
+            s_title = ensure_shorts(s.get("title", f"Short {idx}"))
+            
+            s_desc = s.get("description", "")
+            if is_canine_layout:
+                s_desc = s_desc.replace("{LONG_URL}", "<FULL_URL>").replace("LONG_URL", "<FULL_URL>")
+            else:
+                s_desc = f"{lead_in.format(url='<FULL_URL>')}\n\n{s_desc}"
+            if "#shorts" not in s_desc.lower():
+                s_desc = s_desc.strip() + " #shorts"
+                
+            print(f"  Short {idx} File: {s_file}")
+            print(f"  Short {idx} Title: {s_title[:100]}")
+            print(f"  Short {idx} Description (first line): {s_desc.splitlines()[0] if s_desc else ''}")
+            if plan and idx - 1 < len(plan["shorts"]):
+                sp_item = plan["shorts"][idx - 1]
+                print(f"  Short {idx} Planned Publish Time: {sp_item['publish_dt']} (RFC3339: {sp_item['publish_at']})")
+            
+        token_ok = False
+        try:
+            resolved_token_path = args.token
+            if not resolved_token_path:
+                resolved_token_path = os.environ.get("YOUTUBE_TOKEN_PATH")
+            if not resolved_token_path and args.channel:
+                if args.channel == "curiouscanine":
+                    resolved_token_path = os.path.expanduser("~/.secrets/curiouscanine-youtube-token.json")
+                else:
+                    resolved_token_path = os.path.expanduser("~/.secrets/desfecho-youtube-token.json")
+            if not resolved_token_path:
+                resolved_token_path = os.path.expanduser("~/.secrets/desfecho-youtube-token.json")
+            else:
+                resolved_token_path = os.path.expanduser(resolved_token_path)
+
+            if os.path.exists(resolved_token_path):
+                creds = Credentials.from_authorized_user_file(resolved_token_path)
+                if creds:
+                    if creds.expired and creds.refresh_token:
+                        try:
+                            creds.refresh(Request())
+                            fd = os.open(resolved_token_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                            with os.fdopen(fd, "w") as f:
+                                f.write(creds.to_json())
+                            token_ok = True
+                        except Exception:
+                            token_ok = False
+                    else:
+                        token_ok = True
+        except Exception:
+            token_ok = False
+        print(f"token_ok {'true' if token_ok else 'false'}")
+        sys.exit(EXIT_OK)
+        
+    uploads_data = {}
+    if uploads_path.exists():
+        try:
+            uploads_data = json.loads(uploads_path.read_text(encoding="utf-8"))
+        except Exception:
+            uploads_data = {}
+            
+    if "shorts" not in uploads_data:
+        uploads_data["shorts"] = {}
+        
+    creds = get_credentials(token_path=args.token, channel=args.channel)
+    yt = build("youtube", "v3", credentials=creds)
+    
+    full_publish_at = None
+    if plan and plan["long"]["scheduled"]:
+        full_publish_at = plan["long"]["publish_at"]
+
+    category_id = "15" if args.channel == "curiouscanine" else "24"
+
+    if "full" in uploads_data and uploads_data["full"].get("id"):
+        print("Resuming: Full video already uploaded.", flush=True)
+        full_result = uploads_data["full"]
+    else:
+        print("Uploading full episode video...", flush=True)
+        full_result = upload_video(
+            yt,
+            file=str(video_file),
+            title=title,
+            description=description,
+            tags=tags,
+            category_id=category_id,
+            privacy=args.privacy,
+            thumbnail=str(thumbnail_file) if thumbnail_file else None,
+            lang=lang,
+            contains_synthetic_media=is_desfecho_channel(args.channel),
+            publish_at=full_publish_at,
+        )
+        uploads_data["full"] = full_result
+        uploads_path.write_text(json.dumps(uploads_data, ensure_ascii=False, indent=2), encoding="utf-8")
+        
+    full_url = full_result["url"]
+    full_id = full_result["id"]
+
+    if is_canine_layout:
+        long_info = meta["long"]
+        playlist_title = long_info.get("playlist")
+        if playlist_title and not uploads_data["full"].get("playlist"):
+            try:
+                playlist_id = None
+                target_title = playlist_title.strip().lower()
+                request = yt.playlists().list(part="snippet", mine=True, maxResults=50)
+                while request:
+                    response = request.execute()
+                    for item in response.get("items", []):
+                        if item.get("snippet", {}).get("title", "").strip().lower() == target_title:
+                            playlist_id = item.get("id")
+                            break
+                    if playlist_id:
+                        break
+                    request = yt.playlists().list_next(request, response)
+
+                if not playlist_id:
+                    pl_body = {
+                        "snippet": {"title": playlist_title},
+                        "status": {"privacyStatus": "public"}
+                    }
+                    pl_res = yt.playlists().insert(part="snippet,status", body=pl_body).execute()
+                    playlist_id = pl_res.get("id")
+
+                item_body = {
+                    "snippet": {
+                        "playlistId": playlist_id,
+                        "resourceId": {
+                            "kind": "youtube#video",
+                            "videoId": full_id
+                        }
+                    }
+                }
+                item_res = yt.playlistItems().insert(part="snippet", body=item_body).execute()
+                item_id = item_res.get("id")
+
+                uploads_data["full"]["playlist"] = {
+                    "id": playlist_id,
+                    "title": playlist_title,
+                    "item_id": item_id
+                }
+                uploads_path.write_text(json.dumps(uploads_data, ensure_ascii=False, indent=2), encoding="utf-8")
+            except Exception as e:
+                print(f"Warning: Failed to add video to playlist: {e}", file=sys.stderr)
+
+        pinned_comment = meta.get("pinned_comment") or long_info.get("pinned_comment")
+        if pinned_comment and not uploads_data["full"].get("comment"):
+            try:
+                comment_body = {
+                    "snippet": {
+                        "videoId": full_id,
+                        "topLevelComment": {
+                            "snippet": {
+                                "textOriginal": pinned_comment
+                            }
+                        }
+                    }
+                }
+                comment_res = yt.commentThreads().insert(part="snippet", body=comment_body).execute()
+                thread_id = comment_res.get("id")
+                uploads_data["full"]["comment"] = {"id": thread_id}
+                uploads_path.write_text(json.dumps(uploads_data, ensure_ascii=False, indent=2), encoding="utf-8")
+            except Exception as e:
+                print(f"Warning: Failed to post pinned comment: {e}", file=sys.stderr)
+    
+    for idx, s in enumerate(shorts_list, 1):
+        s_file = resolve_path(outdir, s.get("file"))
+        if not s_file:
+            continue
+        s_file_str = str(s_file)
+        
+        if s_file_str in uploads_data["shorts"] and uploads_data["shorts"][s_file_str].get("id"):
+            print(f"Resuming: Short {idx} ({s_file_str}) already uploaded.", flush=True)
+            continue
+            
+        print(f"Uploading short {idx}: {s_file_str}...", flush=True)
+        s_title = ensure_shorts(s.get("title", f"Short {idx}"))
+        
+        s_desc = s.get("description", "")
+        if is_canine_layout:
+            s_desc = s_desc.replace("{LONG_URL}", full_url).replace("LONG_URL", full_url)
+        else:
+            s_desc = f"{lead_in.format(url=full_url)}\n\n{s_desc}"
+            
+        if "#shorts" not in s_desc.lower():
+            s_desc = s_desc.strip() + " #shorts"
+            
+        short_publish_at = None
+        if plan and idx - 1 < len(plan["shorts"]):
+            short_publish_at = plan["shorts"][idx - 1]["publish_at"]
+            
+        s_result = upload_video(
+            yt,
+            file=s_file_str,
+            title=s_title,
+            description=s_desc,
+            tags=tags,
+            category_id=category_id,
+            privacy=args.privacy,
+            thumbnail=None,
+            lang=lang,
+            contains_synthetic_media=is_desfecho_channel(args.channel),
+            publish_at=short_publish_at,
+        )
+        uploads_data["shorts"][s_file_str] = s_result
+        uploads_path.write_text(json.dumps(uploads_data, ensure_ascii=False, indent=2), encoding="utf-8")
+        
+    forced_private_ids = []
+    has_forced_private = False
+    
+    if uploads_data.get("full", {}).get("forced_private"):
+        has_forced_private = True
+        forced_private_ids.append(uploads_data["full"]["id"])
+        
+    for s_file_str, s_res in uploads_data.get("shorts", {}).items():
+        if s_res.get("forced_private"):
+            has_forced_private = True
+            forced_private_ids.append(s_res["id"])
+            
+    if forced_private_ids:
+        uploads_data["forced_private"] = forced_private_ids
+        uploads_path.write_text(json.dumps(uploads_data, ensure_ascii=False, indent=2), encoding="utf-8")
+        
+    print("Upload summary:")
+    print(json.dumps(uploads_data, ensure_ascii=False, indent=2))
+    
+    if has_forced_private:
+        sys.exit(EXIT_FORCED_PRIVATE)
+    sys.exit(EXIT_OK)
+
+def cmd_schedule(args):
+    plan = plan_publish_times(args.channel, now=args.now)
+    if args.json:
+        print(json.dumps(plan, ensure_ascii=False, indent=2))
+    else:
+        print(f"Channel: {plan['channel']}")
+        print(f"Now: {plan['now']}")
+        long_p = plan['long']
+        if long_p['scheduled']:
+            print(f"Long Video: SCHEDULED -> {long_p['publish_at']}")
+        else:
+            print(f"Long Video: IMMEDIATE (no publishAt)")
+        for s in plan['shorts']:
+            print(f"Short {s['index']}: SCHEDULED -> {s['publish_at']} (template: {s['template_slot']})")
+    sys.exit(EXIT_OK)
+
+def main():
+    parser = argparse.ArgumentParser(description="YouTube Uploader Script")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    def add_channel_args(sp):
+        sp.add_argument("--token", help="Path to YouTube token JSON file (or env YOUTUBE_TOKEN_PATH)")
+        sp.add_argument("--channel", choices=["desfecho", "curiouscanine"], help="Target YouTube channel")
+        sp.add_argument("--lang", help="Default language (e.g. pt-BR, en-US)")
+
+    p_video = subparsers.add_parser("video", help="Upload a single video")
+    p_video.add_argument("file", help="Path to video file")
+    p_video.add_argument("--title", required=True, help="Video title")
+    p_video.add_argument("--description", default="", help="Video description")
+    p_video.add_argument("--tags", default="", help="Tags (comma-separated)")
+    p_video.add_argument("--category", default="24", help="YouTube category ID")
+    p_video.add_argument("--privacy", default="public", help="Privacy status")
+    p_video.add_argument("--thumbnail", help="Path to thumbnail image")
+    p_video.add_argument("--short", action="store_true", help="Format as YouTube Short")
+    p_video.add_argument("--full-url", help="Full video URL")
+    p_video.add_argument("--publish-at", help="RFC 3339 publish timestamp for scheduling")
+    add_channel_args(p_video)
+
+    p_ep = subparsers.add_parser("episode", help="Upload episode and shorts from OUTDIR")
+    p_ep.add_argument("outdir", help="Output directory path")
+    p_ep.add_argument("--dry-run", action="store_true", help="Dry run validation")
+    p_ep.add_argument("--privacy", default="public", help="Privacy status")
+    p_ep.add_argument("--schedule", dest="schedule", action="store_true", default=True, help="Enable staggered scheduling (default)")
+    p_ep.add_argument("--no-schedule", dest="schedule", action="store_false", help="Disable scheduling, upload immediately")
+    add_channel_args(p_ep)
+
+    p_sch = subparsers.add_parser("schedule", help="Print planned publish times for a channel")
+    p_sch.add_argument("--now", help="ISO format datetime for 'now' (default current time)")
+    p_sch.add_argument("--json", action="store_true", help="Output as JSON")
+    add_channel_args(p_sch)
+    
+    args = parser.parse_args()
+    
+    try:
+        if args.command == "video":
+            cmd_video(args)
+        elif args.command == "episode":
+            cmd_episode(args)
+        elif args.command == "schedule":
+            cmd_schedule(args)
+    except SystemExit as e:
+        sys.exit(e.code)
+    except Exception as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(EXIT_ERROR)
+
+if __name__ == "__main__":
+    main()
