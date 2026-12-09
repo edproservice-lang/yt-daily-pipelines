@@ -130,19 +130,7 @@ jobs:
             cp "$WORK/shorts/shorts_meta.json" state/desfecho/$DATE/shorts_meta.json
           fi
           if [ -f "$WORK/episode.json" ]; then
-            python3 -c '
-import json
-try:
-    ep = json.load(open("'"$WORK"'/episode.json"))
-    title = ep.get("title")
-    if title:
-        import pathlib
-        pathlib.Path("state/desfecho/titles.txt").parent.mkdir(parents=True, exist_ok=True)
-        with open("state/desfecho/titles.txt", "a", encoding="utf-8") as f:
-            f.write(title + "\n")
-except Exception as e:
-    print("Error saving title:", e)
-'
+            python3 -c 'import json,sys,pathlib; t=json.load(open(sys.argv[1])).get("title"); p=pathlib.Path("state/desfecho/titles.txt"); old=p.read_text(encoding="utf-8").splitlines() if p.exists() else []; (t and t not in old) and p.open("a",encoding="utf-8").write(t+"\n")' "$WORK/episode.json" || true
           fi
           git config user.name "pipeline-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
