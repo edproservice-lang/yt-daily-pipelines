@@ -161,7 +161,33 @@ Return ONLY valid JSON with keys:
             t = re.sub(r'\b' + word + r'\b', word.lower(), t)
             parsed["sections"][idx]["text"] = t
 
-        # Shorts titles enforcement
+        def apply_grammar_fix(text):
+            if not isinstance(text, str):
+                return text
+            def repl(m):
+                matched = m.group(0)
+                head_word = m.group(4)
+                if head_word.lower() == 'heads':
+                    prefix = text[:m.start()]
+                    last_delim = max(prefix.rfind('.'), prefix.rfind('?'), prefix.rfind('!'), prefix.rfind('\n'))
+                    sentence_prefix = prefix[last_delim + 1:]
+                    if re.search(r'\bdogs\b', sentence_prefix, re.IGNORECASE):
+                        return matched
+                start_idx = len(m.group(1) + m.group(2))
+                end_idx = len(matched) - len(m.group(3) + m.group(4))
+                their_part = matched[start_idx:end_idx]
+                replacement_their = 'Its' if their_part and their_part[0].isupper() else 'its'
+                fixed_sub = m.group(1) + m.group(2) + replacement_their + m.group(3) + m.group(4)
+                if fixed_sub != matched:
+                    fixes.append(f"Grammar fix: '{matched}' -> '{fixed_sub}'")
+                return fixed_sub
+            pattern = re.compile(r'\b(tilt|tilts|tilting|Tilt|Tilts|Tilting)(\s+)their(\s+)(head|heads)\b', re.IGNORECASE)
+            return pattern.sub(repl, text)
+
+        parsed["title"] = apply_grammar_fix(parsed.get("title", ""))
+        parsed["description_intro"] = apply_grammar_fix(parsed.get("description_intro", ""))
+
+        # Shorts titles enforcement & grammar fix
         shorts = parsed.get("shorts", [])
         if not isinstance(shorts, list):
             shorts = []
@@ -172,11 +198,15 @@ Return ONLY valid JSON with keys:
                 stitle = stitle.replace("#shorts", "").strip() + " #shorts"
             if len(stitle) > 70:
                 stitle = stitle[:66] + " #shorts"
-            blurb = str(s.get("blurb", "Watch this! 🐶"))
+            stitle = apply_grammar_fix(stitle)
+            blurb = apply_grammar_fix(str(s.get("blurb", "Watch this! 🐶")))
             cleaned_shorts.append({"title": stitle, "blurb": blurb})
         while len(cleaned_shorts) < 5:
-            cleaned_shorts.append({"title": f"Why your dog does this {len(cleaned_shorts)+1} #shorts", "blurb": "Amazing dog facts! 🐾"})
+            def_stitle = f"Why your dog does this {len(cleaned_shorts)+1} #shorts"
+            cleaned_shorts.append({"title": apply_grammar_fix(def_stitle), "blurb": "Amazing dog facts! 🐾"})
         parsed["shorts"] = cleaned_shorts[:5]
+
+        pinned_comment = apply_grammar_fix(parsed.get("pinned_comment", f"Tell us your thoughts below and comment {word}!"))
 
         # Save script.json and extra.json
         script_data = {
@@ -190,7 +220,7 @@ Return ONLY valid JSON with keys:
         extra_data = {
             "word": word,
             "thumb_lines": parsed.get("thumb_lines", ["YOUR DOG", "WATCH THIS"]),
-            "pinned_comment": parsed.get("pinned_comment", f"Tell us your thoughts below and comment {word}!"),
+            "pinned_comment": pinned_comment,
             "shorts": parsed["shorts"],
             "provider": provider
         }
@@ -305,6 +335,7 @@ Return ONLY valid JSON with keys:
     shorts_plan_path = Path("shorts_plan.json")
     if not shorts_plan_path.exists():
         log("Step 4: Planning shorts...")
+        OVERHEAD = 3.0
         chunks_data = json.loads(Path("chunks.json").read_text())
         texts = chunks_data["texts"]
         secof = chunks_data["secof"]
@@ -316,37 +347,51 @@ Return ONLY valid JSON with keys:
 
         scores = []
         for si in range(2, 9):
-            # find chunk indices belonging to section si
             chunk_ids = [i for i, s in enumerate(secof) if s == si]
             if not chunk_ids:
                 continue
-            # longest prefix with sum(dur + 0.35) <= 25.0
-            chosen = []
-            cur_sum = 0.0
-            for cid in chunk_ids:
-                d_val = dur[cid] + 0.35
-                if not chosen:
-                    chosen.append(cid)
-                    cur_sum += d_val
+            
+            # consider every contiguous run of chunks that starts at the section's first chunk (prefix)
+            prefixes = []
+            for end_i in range(1, len(chunk_ids) + 1):
+                prefixes.append(chunk_ids[:end_i])
+            
+            valid_prefixes = []
+            for r in prefixes:
+                spoken_dur = sum(dur[c] for c in r) + 0.35 * len(r)
+                if 15.0 <= spoken_dur <= 22.0:
+                    valid_prefixes.append((r, spoken_dur))
+            
+            if valid_prefixes:
+                candidate_runs = valid_prefixes
+            else:
+                # AND every contiguous run starting at a later chunk of the same section only if needed
+                later_runs = []
+                for start_i in range(1, len(chunk_ids)):
+                    for end_i in range(start_i + 1, len(chunk_ids) + 1):
+                        r = chunk_ids[start_i:end_i]
+                        spoken_dur = sum(dur[c] for c in r) + 0.35 * len(r)
+                        later_runs.append((r, spoken_dur))
+                
+                valid_later = [(r, d) for r, d in later_runs if 15.0 <= d <= 22.0]
+                if valid_later:
+                    candidate_runs = valid_later
                 else:
-                    if cur_sum + d_val <= 25.0:
-                        chosen.append(cid)
-                        cur_sum += d_val
+                    # if none, choose the run closest to the middle 18.5
+                    all_runs = [(r, sum(dur[c] for c in r) + 0.35 * len(r)) for r in prefixes] + later_runs
+                    if all_runs:
+                        all_runs.sort(key=lambda x: abs(x[1] - 18.5))
+                        candidate_runs = [all_runs[0]]
                     else:
-                        break
-            # if one chunk is < 15s and adding next keeps <= 27, add it
-            if len(chosen) == 1:
-                c0 = chosen[0]
-                if dur[c0] < 15.0:
-                    # check next chunk overall
-                    next_cid = c0 + 1
-                    if next_cid < len(dur) and secof[next_cid] == si:
-                        if (dur[c0] + 0.35 + dur[next_cid] + 0.35) <= 27.0:
-                            chosen.append(next_cid)
-                            cur_sum += dur[next_cid] + 0.35
+                        candidate_runs = []
 
-            total_dur = cur_sum
-            score = 0.0 if (18.0 <= total_dur <= 25.0) else abs(total_dur - 21.5)
+            if not candidate_runs:
+                continue
+
+            best_run_data = min(candidate_runs, key=lambda x: 0.0 if 15.0 <= x[1] <= 22.0 else abs(x[1] - 18.5))
+            chosen = best_run_data[0]
+            spoken_dur = best_run_data[1]
+            score = 0.0 if (15.0 <= spoken_dur <= 22.0) else abs(spoken_dur - 18.5)
             scores.append((score, si, chosen))
 
         scores.sort(key=lambda x: x[0])

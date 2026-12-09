@@ -38,8 +38,8 @@ def check_image(path: str, topic: str, query: str, require: str = "a real photo 
     prompt = (
         f"You check stock photos for a YouTube video titled '{topic}'. Search query was '{query}'. "
         f"Answer ONLY JSON {{\"ok\": true|false, \"reason\": \"<10 words\"}}. "
-        f"ok=true only if the image is {require}, is a photograph (not a drawing, text card, logo or collage), "
-        f"has no visible watermark or large text, shows no injured/sick animal, and fits the topic reasonably."
+        f"ok=false ONLY if: no dog is visible, the animal is not a dog (cat, prairie dog, etc.), it is not a photograph (drawing, painting, illustration, sculpture, figurine, AI art), visible watermark or large text, injured/sick/distressed animal, or disturbing/inappropriate content. "
+        f"Do NOT reject because the dog is not performing a specific action or pose; any real photo of a healthy dog is fine even if it does not match the search query."
     )
 
     models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
