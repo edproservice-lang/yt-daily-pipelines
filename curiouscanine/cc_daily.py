@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--date", default=datetime.date.today().isoformat(), help="Episode date YYYY-MM-DD")
     parser.add_argument("--workdir", help="Working directory override")
     parser.add_argument("--topic", help="Optional forced topic/title")
+    parser.add_argument("--dry-state", action="store_true", help="Do not update state/ (titles, used images)")
     args = parser.parse_args()
 
     date_str = args.date
@@ -583,14 +584,14 @@ Return ONLY valid JSON with keys:
 
     # Step 8: State updates + summary.json
     log("Step 8: Updating state and writing summary.json...")
-    if work_used.exists():
+    if work_used.exists() and not args.dry_state:
         state_used.write_text(work_used.read_text())
 
     titles_file = REPO / "state" / "curiouscanine" / "titles.txt"
     script_data = json.loads(script_path.read_text())
     title_text = script_data["title"]
     titles_list = [l.strip() for l in titles_file.read_text().splitlines() if l.strip()] if titles_file.exists() else []
-    if title_text not in titles_list:
+    if title_text not in titles_list and not args.dry_state:
         titles_list.append(title_text)
         titles_file.write_text("\n".join(titles_list) + "\n")
 

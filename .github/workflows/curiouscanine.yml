@@ -88,10 +88,11 @@ jobs:
 
       - name: Run Curious Canine Pipeline
         run: |
+          STATEFLAG=""; [ "$DRY" = "true" ] && STATEFLAG="--dry-state"
           if [ -n "${TOPIC:-}" ]; then
-            python curiouscanine/cc_daily.py --date "$DATE" --workdir "$WORK" --topic "$TOPIC"
+            python curiouscanine/cc_daily.py --date "$DATE" --workdir "$WORK" $STATEFLAG --topic "$TOPIC"
           else
-            python curiouscanine/cc_daily.py --date "$DATE" --workdir "$WORK"
+            python curiouscanine/cc_daily.py --date "$DATE" --workdir "$WORK" $STATEFLAG
           fi
 
       - name: Upload Episode
