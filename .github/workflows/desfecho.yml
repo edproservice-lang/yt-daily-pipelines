@@ -26,7 +26,7 @@ jobs:
   build:
     if: github.event_name == 'workflow_dispatch' || vars.PIPELINE_ENABLED == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 330
+    timeout-minutes: 120
     permissions:
       contents: write
       issues: write
@@ -39,12 +39,71 @@ jobs:
       GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
       THEME: ${{ inputs.theme }}
+      RENDER_WORKERS: "12"
 
     steps:
-      - name: Free Disk Space
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements-desfecho.txt
+
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-cache-${{ runner.os }}-${{ hashFiles('requirements-desfecho.txt') }}
+          restore-keys: |
+            pip-cache-
+
+      - name: Install PyTorch and Python dependencies
         run: |
-          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet /opt/hostedtoolcache/CodeQL
-          df -h /
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-desfecho.txt
+
+      - name: Cache RealVisXL model
+        uses: actions/cache@v4
+        with:
+          path: ~/models/realvisxl4l
+          key: realvisxl4l-fp16-v1
+
+      - name: Download RealVisXL model if missing
+        run: |
+          if [ ! -f ~/models/realvisxl4l/model_index.json ]; then
+            python -c "import os; from huggingface_hub import snapshot_download as d; d('SG161222/RealVisXL_V4.0_Lightning', local_dir=os.path.expanduser('~/models/realvisxl4l'), allow_patterns=['model_index.json','scheduler/*','tokenizer/*','tokenizer_2/*','text_encoder/config.json','text_encoder/model.fp16.safetensors','text_encoder_2/config.json','text_encoder_2/model.fp16.safetensors','unet/config.json','unet/diffusion_pytorch_model.fp16.safetensors','vae/config.json','vae/diffusion_pytorch_model.fp16.safetensors'])"
+            rm -rf ~/models/realvisxl4l/.cache
+          fi
+
+      - name: Setup environment and secrets
+        run: |
+          bash setup/setup_env.sh desfecho
+        env:
+          YT_TOKEN_DESFECHO: ${{ secrets.YT_TOKEN_DESFECHO }}
+          GEMINI_API_KEY_TVRECEITAS: ${{ secrets.GEMINI_API_KEY_TVRECEITAS }}
+          MUSIC_KEY: ${{ secrets.MUSIC_KEY }}
+
+      - name: Set Date and Workdir
+        run: |
+          DATE="${{ inputs.date }}"
+          if [ -z "$DATE" ]; then
+            DATE="$(date +%F)"
+          fi
+          echo "DATE=$DATE" >> $GITHUB_ENV
+          WORK="$GITHUB_WORKSPACE/work/desfecho/$DATE"
+          echo "WORK=$WORK" >> $GITHUB_ENV
+
+      - name: Run Desfecho Pipeline
+        run: |
+          export DESFECHO_TITLES_FILE="$GITHUB_WORKSPACE/state/desfecho/titles.txt"
+          if [ -n "${THEME:-}" ]; then
+            bash desfecho/pipeline/make_episode.sh "$WORK" "$THEME"
+          else
+            bash desfecho/pipeline/make_episode.sh "$WORK"
+          fi
 
       - name: Checkout repository
         uses: actions/checkout@v4
