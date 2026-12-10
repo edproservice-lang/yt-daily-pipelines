@@ -36,6 +36,7 @@ jobs:
           bash setup/setup_env.sh curiouscanine
         env:
           YT_TOKEN_CURIOUSCANINE: ${{ secrets.YT_TOKEN_CURIOUSCANINE }}
+      GEMINI_API_KEY_CURIOUSCANINE: ${{ secrets.GEMINI_API_KEY_CURIOUSCANINE }}
 
       - name: Set Date
         run: |

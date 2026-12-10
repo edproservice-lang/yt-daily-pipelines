@@ -33,6 +33,11 @@ if [ -n "${GEMINI_API_KEY_TVRECEITAS:-}" ]; then
   echo "gemini_clave_vision_key_alt"
 fi
 
+if [ -n "${GEMINI_API_KEY_CURIOUSCANINE:-}" ]; then
+  printf '%s' "$GEMINI_API_KEY_CURIOUSCANINE" > /home/box/.secrets/gemini_clave_vision_key
+  echo "gemini_clave_vision_key"
+fi
+
 if [ -n "${PIXABAY_API_KEY:-}" ]; then
   printf '%s' "$PIXABAY_API_KEY" > /home/box/.secrets/pixabay_api_key
   echo "pixabay_api_key"
