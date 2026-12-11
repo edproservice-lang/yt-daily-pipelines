@@ -109,15 +109,8 @@ def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str
         # Override with the inline-generated metadata
         (tmp_dir / "kernel-metadata.json").write_text(json.dumps(kmeta, indent=2))
 
-        # Ensure requirements are available; Kaggle images have torch, we only install diffusers if needed
-        if not _is_diffutils_importable():
-            # Actually check diffusers import
-            pass
-        # Check if diffusers is importable; if not, add install step
-        # Kaggle images may have some diffusers version; we just make sure
-        # The kernel script itself handles pip install if needed
-
         print(f"Creating Kaggle kernel: {kernel_name} ...")
+        # Ensure diffusers is installed for the kernel
         _ensure_diffusers()
         # Push the kernel directory with files to Kaggle
         push_result = subprocess.run(
@@ -153,7 +146,7 @@ def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str
 
         while waited < max_wait:
             status_result = subprocess.run(
-                ["kaggle", "kernels", "status", "-p", kernel_name],
+                ["kaggle", "kernels", "status", kernel_name],
                 capture_output=True,
                 text=True,
             )
@@ -331,7 +324,6 @@ for i, j in zip(range(len(jobs)), emb):
     cfg = j.get("cfg", 1.8)
     w = j.get("w", 1024)
     h = j.get("h", 576)
-NEG = "text, watermark, logo, signature, letters, words, caption, cartoon, anime, illustration, painting, 3d render, deformed, distorted face, extra fingers, bad hands, blurry, lowres, child, kid, nsfw, nude"
 
     t0 = time.time()
     with torch.inference_mode():
