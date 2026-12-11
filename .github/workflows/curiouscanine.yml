@@ -98,9 +98,9 @@ jobs:
       - name: Upload Episode
         run: |
           if [ "$DRY" = "true" ]; then
-            python desfecho/pipeline/yt_upload.py episode "$WORK" --channel curiouscanine --dry-run || true
+            python desfecho/pipeline/yt_upload.py episode "$WORK" --channel curiouscanine --dry-run --no-schedule
           else
-            python desfecho/pipeline/yt_upload.py episode "$WORK" --channel curiouscanine || exit_code=$?
+            python desfecho/pipeline/yt_upload.py episode "$WORK" --channel curiouscanine --privacy public --no-schedule || exit_code=$?
             if [ "${exit_code:-0}" -ne 0 ] && [ "${exit_code:-0}" -ne 3 ]; then
               exit "$exit_code"
             fi

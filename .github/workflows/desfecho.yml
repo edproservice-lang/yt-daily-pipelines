@@ -96,12 +96,26 @@ jobs:
           WORK="$GITHUB_WORKSPACE/work/desfecho/$DATE"
           echo "WORK=$WORK" >> $GITHUB_ENV
 
+      - name: Build Episode
+        run: |
+          python desfecho/pipeline/gen_episode.py "$WORK" ${THEME:+"$THEME"}
+          python desfecho/pipeline/storyboard.py "$WORK" 50
+          python desfecho/pipeline/build_jobs.py "$WORK"
+          MALLOC_ARENA_MAX=2 python desfecho/pipeline/sd_images.py "$WORK/images/jobs.json" > "$WORK/images/sd.log" 2>&1 &
+          python desfecho/pipeline/tts.py "$WORK" > "$WORK/tts.log" 2>&1
+          wait
+          python desfecho/pipeline/render.py "$WORK" > "$WORK/render.log" 2>&1
+          python desfecho/pipeline/finish.py "$WORK"
+          python desfecho/pipeline/shorts.py "$WORK" > "$WORK/shorts.log" 2>&1
+          echo "Build done: meta.json=$WORK/meta.json video=$WORK/video.mp4"
+          test -f "$WORK/meta.json" && echo "meta.json OK" || (echo "FAIL: meta.json missing" && exit 1)
+
       - name: Upload Episode
         run: |
           if [ "$DRY" = "true" ]; then
-            python desfecho/pipeline/yt_upload.py episode "$WORK" --channel desfecho --privacy public --dry-run || true
+            python desfecho/pipeline/yt_upload.py episode "$WORK" --channel desfecho --privacy public --dry-run --no-schedule
           else
-            python desfecho/pipeline/yt_upload.py episode "$WORK" --channel desfecho --privacy public || exit_code=$?
+            python desfecho/pipeline/yt_upload.py episode "$WORK" --channel desfecho --privacy public --no-schedule || exit_code=$?
             if [ "${exit_code:-0}" -ne 0 ] && [ "${exit_code:-0}" -ne 3 ]; then
               exit "$exit_code"
             fi
