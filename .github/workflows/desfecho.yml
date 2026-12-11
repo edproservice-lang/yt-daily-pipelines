@@ -110,12 +110,24 @@ jobs:
           echo "Build done: meta.json=$WORK/meta.json video=$WORK/video.mp4"
           test -f "$WORK/meta.json" && echo "meta.json OK" || (echo "FAIL: meta.json missing" && exit 1)
 
+      - name: Print logs on failure
+        if: failure()
+        run: |
+          echo "=== tts.log ==="
+          cat "$WORK/tts.log" 2>/dev/null || echo "tts.log not found"
+          echo "=== images/sd.log ==="
+          cat "$WORK/images/sd.log" 2>/dev/null || echo "images/sd.log not found"
+          echo "=== render.log ==="
+          cat "$WORK/render.log" 2>/dev/null || echo "render.log not found"
+          echo "=== shorts.log ==="
+          cat "$WORK/shorts.log" 2>/dev/null || echo "shorts.log not found"
+
       - name: Upload Episode
         run: |
           if [ "$DRY" = "true" ]; then
-            python desfecho/pipeline/yt_upload.py episode "$WORK" --channel desfecho --privacy public --dry-run --no-schedule
+            python desfecho/pipeline/yt_upload.py episode "$WORK" --channel desfecho --privacy public --dry-run --schedule-shorts-only
           else
-            python desfecho/pipeline/yt_upload.py episode "$WORK" --channel desfecho --privacy public --no-schedule || exit_code=$?
+            python desfecho/pipeline/yt_upload.py episode "$WORK" --channel desfecho --privacy public --schedule-shorts-only || exit_code=$?
             if [ "${exit_code:-0}" -ne 0 ] && [ "${exit_code:-0}" -ne 3 ]; then
               exit "$exit_code"
             fi

@@ -37,6 +37,8 @@ INSTR_RE = re.compile(
 
 def log(m): print(time.strftime("%H:%M:%S"), m, flush=True)
 
+def log_err(m): print(time.strftime("%H:%M:%S"), m, flush=True, file=sys.stderr)
+
 def sentences(text):
     text = re.sub(r"\s+", " ", text).strip()
     parts = re.split(r'(?<=[.!?…])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ"“—-])', text)
@@ -95,7 +97,7 @@ def gemini_tts(text, dest):
                 d = json.load(urllib.request.urlopen(req, timeout=600))
                 p = d["candidates"][0]["content"]["parts"][0]["inlineData"]
                 write_audio(base64.b64decode(p["data"]), dest)
-                return model
+                return model, True
             except urllib.error.HTTPError as e:
                 msg = e.read().decode(errors="replace")[:800]
                 log(f"{model} HTTP {e.code} {msg[:180]!r}")
@@ -107,10 +109,15 @@ def gemini_tts(text, dest):
                 if e.code == 429 and "limit: 0" not in msg and "per day" not in msg:
                     m = re.search(r"retry in ([\d.]+)s", msg); time.sleep(float(m.group(1)) + 5 if m else 65); continue
                 if e.code >= 500: time.sleep(15); continue
+                log_err(f"HTTP {e.code} - {msg[:100]}")
                 break
             except Exception as e:
-                log(f"{model} {type(e).__name__}: {e}"); time.sleep(10)
-    return None
+                log_err(f"{model} {type(e).__name__}: {e}")
+                time.sleep(10)
+                if type(e).__name__ in ("URLError", "TimeoutError", "ConnectionError", "NewConnectionError"):
+                    continue
+                break
+    return None, False
 
 
 def edge_tts(text, dest):
@@ -188,8 +195,8 @@ def ensure_clean(dest: Path, label: str, allow_regen: bool, text_for_regen: str 
         return False, engine_so_far
     log(f"{label} regenerating without a spoken preamble (costs 1 TTS request)")
     dest.unlink(missing_ok=True)
-    m = gemini_tts(text_for_regen, dest)
-    if m is None:
+    m, success = gemini_tts(text_for_regen, dest)
+    if not success or m is None:
         return False, engine_so_far
     rec4 = transcribe_check(dest, 15.0)
     if rec4.get("ok"):
@@ -203,6 +210,7 @@ def ensure_clean(dest: Path, label: str, allow_regen: bool, text_for_regen: str 
         if rec5.get("ok"):
             dest.with_suffix(".model").write_text(m)
             return True, m
+    log_err(f"{label} regen failed after trim, leaving chunk dirty")
     return False, engine_so_far
 
 
@@ -215,7 +223,13 @@ for i, ch in enumerate(chunks):
     label = f"chunk {i+1}/{len(chunks)} {ch['kind']}"
     text = " ".join(ch["sents"])
     if not (dest.exists() and dest.stat().st_size > 20000):
-        m = None if use_edge else gemini_tts(text, dest)
+        m, success = None if use_edge else gemini_tts(text, dest)
+        if not success:
+            log_err(f"Gemini TTS failed for chunk {i+1}, switching ALL chunks to edge-tts for a consistent voice")
+            use_edge = True
+            for f in W.glob("c*.wav"):
+                f.unlink()
+            os.execvpe(sys.executable, [sys.executable] + sys.argv, {**os.environ, "NOVELA_TTS": "edge"})
         if m is None:
             if not use_edge:
                 log("Gemini TTS unavailable -> switching ALL chunks to edge-tts for a consistent voice")

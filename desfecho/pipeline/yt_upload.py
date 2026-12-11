@@ -302,6 +302,10 @@ def cmd_video(args):
     sys.exit(EXIT_OK)
 
 def cmd_episode(args):
+    schedule = args.schedule if hasattr(args, 'schedule') else True
+    schedule_shorts_only = getattr(args, 'schedule_shorts_only', False)
+    if schedule_shorts_only:
+        schedule = True
     outdir = Path(args.outdir)
     meta_path = outdir / "meta.json"
     uploads_path = outdir / "uploads.json"
@@ -339,7 +343,7 @@ def cmd_episode(args):
 
     lead_in = "▶️ Full video below: {url}" if lang.startswith("en") else "▶️ Vídeo completo abaixo / Full video below: {url}"
     
-    plan = plan_publish_times(args.channel) if args.schedule else None
+    plan = plan_publish_times(args.channel) if schedule else None
 
     if args.dry_run:
         print(f"[DRY-RUN] Validating files for episode in {outdir}")
@@ -440,7 +444,7 @@ def cmd_episode(args):
     yt = build("youtube", "v3", credentials=creds)
     
     full_publish_at = None
-    if plan and plan["long"]["scheduled"]:
+    if plan and plan["long"]["scheduled"] and not schedule_shorts_only:
         full_publish_at = plan["long"]["publish_at"]
 
     category_id = "15" if args.channel == "curiouscanine" else "24"
