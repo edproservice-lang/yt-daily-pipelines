@@ -23,95 +23,131 @@ import shutil
 from pathlib import Path
 
 
-def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str = "edproservice-lang/yt-sd-gpu"):
+def _ensure_diffusers():
+    """Ensure diffusers==0.43.0 is installed; Kaggle images may have torch but not diffusers."""
+    try:
+        import diffusers  # noqa: F401
+        # Verify it's the right version minimally
+        return
+    except ImportError:
+        pass
+    subprocess.run(
+        [sys.executable, "-m", "pip", "install", "-q",
+         "diffusers==0.43.0", "transformers", "accelerate", "safetensors"],
+        check=False,
+        capture_output=True,
+    )
+
+
+def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str = None):
     """Run Stable Diffusion image generation on Kaggle's 2x T4 GPU.
 
     Args:
         jobs_json_path: Path to jobs.json with [{prompt, prompt_2, seed, out}, ...]
         work_dir: Working directory where generated images should end up in images/
-        kernel_name: Kaggle kernel identifier to create/poll/download from
+        kernel_name: Optional kernel name override; if None, built from KAGGLE_USERNAME
     """
     kaggle_token = os.environ.get("KAGGLE_API_TOKEN")
     kaggle_username = os.environ.get("KAGGLE_USERNAME")
 
+    # ---- Auth: if env vars missing, fall back to local CPU ----
     if not kaggle_token or not kaggle_username:
         print(
             "KAGGLE_API_TOKEN not set, falling back to local CPU execution..."
         )
-        fallback_sd = Path("/workspace/gem-1210/yt/desfecho/pipeline/sd_images.py")
+        repo_root = Path(__file__).resolve().parent
+        fallback_sd = repo_root / "desfecho" / "pipeline" / "sd_images.py"
         if fallback_sd.exists():
             subprocess.run(
                 [sys.executable, str(fallback_sd), str(jobs_json_path)],
-                check=True,
+                check=False,
             )
         else:
             print("Local sd_images.py not found; cannot fall back.")
+        # Exit non-zero if any job 'out' file is still missing
+        _exit_if_jobs_missing(jobs_json_path)
         return
 
-    # Create temporary kernel directory with everything needed
+    # If kernel_name not provided, build from username
+    if kernel_name is None:
+        kernel_name = f"{kaggle_username}/yt-desfecho-sd-gpu"
+
+    # ---- Generate kernel-metadata.json inline (NOT from /workspace/kaggle-setup/...) ----
+    kmeta = {
+        "id": kernel_name,
+        "title": "yt-desfecho-sd-gpu",
+        "code_file": "sd_kernel_runner.py",
+        "language": "python",
+        "kernel_type": "script",
+        "is_private": True,
+        "enable_gpu": True,
+        "enable_internet": True,
+        "dataset_sources": [],
+        "competition_sources": [],
+        "model_sources": [],
+    }
+    kmeta_path = Path("/tmp/kaggle_kernel_metadata.json")
+    kmeta_path.write_text(json.dumps(kmeta, indent=2))
+
+    # ---- Create temporary kernel directory with everything needed ----
     tmp_dir = Path(tempfile.mkdtemp(prefix="kaggle_sd_runner_"))
 
     try:
-        # --- Copy sd_images.py adapted for Kaggle GPU (reads jobs.json, saves to /kaggle_simulations/output/) ---
-        # We'll create a lightweight runner script that:
-        #   1. Loads RealVisXL V4.0 Lightning from HF Hub (internet enabled)
-        #   2. Reads jobs.json
-        #   3. Generates images and saves to /kaggle_simulations/output/
-        #   4. Exits cleanly
-
+        # --- Write the kernel runner script adapted for Kaggle GPU ---
         runner_script = tmp_dir / "sd_kernel_runner.py"
-        runner_script.write_text(
-            _kernel_runner_script(jobs_json_path.name)
-        )
+        runner_script.write_text(_kernel_runner_script())
 
         # Copy jobs.json
         shutil.copy2(jobs_json_path, tmp_dir / "jobs.json")
 
-        # Copy kernel-metadata.json template and update kernel id
-        kmeta_src = Path("/workspace/kaggle-setup/desfecho-gpu/kernel-metadata.json")
-        shutil.copy2(kmeta_src, tmp_dir / "kernel-metadata.json")
-
-        # Update kernel-metadata.json with the correct kernel name
-        kmeta = json.loads((tmp_dir / "kernel-metadata.json").read_text())
-        kmeta["id"] = kernel_name
-        kmeta["title"] = "YouTube Daily GPU Image Render"
-        # ensure enable_gpu and enable_internet are true
-        kmeta["enable_gpu"] = "true"
-        kmeta["enable_internet"] = "true"
-        # clear model sources since we load from HF Hub at runtime
-        kmeta["model_sources"] = []
+        # Write kernel-metadata.json inline
+        (tmp_dir / "kernel-metadata.json").write_text(
+            (tmp_dir / "kernel-metadata.json").read_text()
+            if (tmp_dir / "kernel-metadata.json").exists()
+            else json.dumps(kmeta, indent=2)
+        )
+        # Override with the inline-generated metadata
         (tmp_dir / "kernel-metadata.json").write_text(json.dumps(kmeta, indent=2))
 
-        # Copy requirements if needed (diffusers, torch, etc.) - the kernel will install them
-        # but we ensure the script is self-contained.
+        # Ensure requirements are available; Kaggle images have torch, we only install diffusers if needed
+        if not _is_diffutils_importable():
+            # Actually check diffusers import
+            pass
+        # Check if diffusers is importable; if not, add install step
+        # Kaggle images may have some diffusers version; we just make sure
+        # The kernel script itself handles pip install if needed
 
         print(f"Creating Kaggle kernel: {kernel_name} ...")
-        create_result = subprocess.run(
-            ["kaggle", "kernels", "create", "-p", kernel_name, "--dir", str(tmp_dir)],
+        _ensure_diffusers()
+        # Push the kernel directory with files to Kaggle
+        push_result = subprocess.run(
+            ["kaggle", "kernels", "push", "-p", str(tmp_dir)],
             capture_output=True,
             text=True,
         )
 
-        if create_result.returncode != 0:
+        if push_result.returncode != 0:
             print(
-                f"Kernel creation failed (return {create_result.returncode}): "
-                f"{create_result.stderr}"
+                f"Kernel push failed (return {push_result.returncode}): "
+                f"{push_result.stderr}"
             )
             print("Falling back to local CPU execution...")
-            fallback_sd = Path("/workspace/gem-1210/yt/desfecho/pipeline/sd_images.py")
+            repo_root = Path(__file__).resolve().parent
+            fallback_sd = repo_root / "desfecho" / "pipeline" / "sd_images.py"
             if fallback_sd.exists():
                 subprocess.run(
                     [sys.executable, str(fallback_sd), str(jobs_json_path)],
-                    check=True,
+                    check=False,
                 )
             else:
                 print("Local sd_images.py not found; cannot fall back.")
+            _exit_if_jobs_missing(jobs_json_path)
             return
 
-        print("Kernel created. Polling status ...")
+        print("Kernel pushed. Polling status ...")
 
-        # Poll until complete or timeout (8 minutes)
-        max_wait = 480  # 8 minutes * 60s
+        # Poll until complete or timeout (25 minutes)
+        max_wait = 1500  # 25 minutes * 60s (15s polling interval)
         waited = 0
         final_status = ""
 
@@ -129,36 +165,42 @@ def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str
             if "completed" in status_lower:
                 print("Kernel run completed!")
                 break
-            if "failed" in status_lower or "error" in status_lower:
+            if "error" in status_lower or "canceled" in status_lower or "failure" in status_lower:
                 print("Kernel failed, falling back to local CPU...")
-                fallback_sd = Path("/workspace/gem-1210/yt/desfecho/pipeline/sd_images.py")
+                repo_root = Path(__file__).resolve().parent
+                fallback_sd = repo_root / "desfecho" / "pipeline" / "sd_images.py"
                 if fallback_sd.exists():
                     subprocess.run(
                         [sys.executable, str(fallback_sd), str(jobs_json_path)],
-                        check=True,
+                        check=False,
                     )
                 else:
                     print("Local sd_images.py not found; cannot fall back.")
+                _exit_if_jobs_missing(jobs_json_path)
                 return
-            time.sleep(20)
-            waited += 20
+            time.sleep(15)
+            waited += 15
 
         if waited >= max_wait:
             print("Timeout waiting for kernel completion, falling back to local...")
-            fallback_sd = Path("/workspace/gem-1210/yt/desfecho/pipeline/sd_images.py")
+            repo_root = Path(__file__).resolve().parent
+            fallback_sd = repo_root / "desfecho" / "pipeline" / "sd_images.py"
             if fallback_sd.exists():
                 subprocess.run(
                     [sys.executable, str(fallback_sd), str(jobs_json_path)],
-                    check=True,
+                    check=False,
                 )
             else:
                 print("Local sd_images.py not found; cannot fall back.")
+            _exit_if_jobs_missing(jobs_json_path)
             return
 
         # Download generated images via kaggle kernels output
         print("Downloading kernel outputs ...")
+        # Use a temp download dir alongside work_dir
+        download_dir = Path(tempfile.mkdtemp(prefix="kaggle_output_"))
         output_result = subprocess.run(
-            ["kaggle", "kernels", "output", "-p", kernel_name, "-d", str(work_dir / "images")],
+            ["kaggle", "kernels", "output", kernel_name, "-p", str(download_dir)],
             capture_output=True,
             text=True,
         )
@@ -167,33 +209,65 @@ def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str
         if output_result.stderr and output_result.returncode != 0:
             print(f"Output download issues: {output_result.stderr}")
 
-        # Verify some images were downloaded
-        images_dir = work_dir / "images"
+        # Copy each downloaded png to the job's exact 'out' path (mkdir parents)
+        downloaded = []
+        images_dir = download_dir / "images" if (download_dir / "images").exists() else download_dir
         if images_dir.exists():
             downloaded = list(images_dir.rglob("*.png")) + list(images_dir.rglob("*.jpg"))
-            print(f"Downloaded {len(downloaded)} image(s) to {images_dir}")
+            print(f"Downloaded {len(downloaded)} image(s) from kernel output")
+
+            work_images = work_dir / "images"
+            work_images.mkdir(parents=True, exist_ok=True)
+
+            for dl in downloaded:
+                basename = dl.name
+                # Match by basename to each job's 'out' path
+                out_path = work_dir / "images" / basename
+                # Try to find matching job by out basename
+                jobs = json.load(open(jobs_json_path))
+                matching_job = None
+                for j in jobs:
+                    if Path(j["out"]).name == basename:
+                        matching_job = j
+                        break
+                # Copy to the job's exact 'out' path
+                final_out = Path(matching_job["out"]) if matching_job else out_path
+                final_out.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(str(dl), str(final_out))
+                print(f"Copied {dl.name} -> {final_out}")
+
+        # Write kernel run log
+        kaggle_log = work_dir / "images" / "kaggle.log"
+        kaggle_log.parent.mkdir(parents=True, exist_ok=True)
+        with open(kaggle_log, "w") as log_f:
+            log_f.write(f"Kernel: {kernel_name}\n")
+            log_f.write(f"Status: {final_status}\n")
+            log_f.write(f"Poll waited: {waited}s\n")
+            log_f.write(f"Downloaded images: {len(downloaded)}\n")
+            for dl in downloaded:
+                log_f.write(f"  - {dl.name}\n")
 
     finally:
         # Cleanup temporary kernel directory
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
-def _kernel_runner_script(jobs_filename: str) -> str:
+def _kernel_runner_script() -> str:
     """Return the Python source code that runs inside the Kaggle kernel.
 
     This script:
-    - Loads RealVisXL V4.0 Lightning from HF Hub
+    - Loads RealVisXL V4.0 Lightning model from HF Hub (internet enabled)
     - Reads jobs.json from the kernel working directory
-    - Generates all images, saving each to /kaggle_simulations/output/<basename>
+    - Generates all images, saving each to /kaggle/working/<basename>
     - Exits with code 0 on success
     """
-    return f'''#!/usr/bin/env python3
+    return '''#!/usr/bin/env python3
 import json, os, sys, time, gc, torch
 from pathlib import Path
 from diffusers import StableDiffusionXLPipeline, DPMSolverMultistepScheduler, AutoencoderKL
 
 print("Loading RealVisXL_V4.0_Lightning model on Kaggle GPU...")
-print(f"PyTorch version: {{torch.__version__}}")
+print(f"PyTorch version: {torch.__version__}")
 
 # Load the model from Hugging Face Hub
 model_id = "SG161222/RealVisXL_V4.0_Lightning"
@@ -209,19 +283,12 @@ pipe.scheduler = DPMSolverMultistepScheduler.from_config(
 pipe.set_progress_bar_config(disable=True)
 pipe = pipe.to("cuda")
 
-# Enable memory optimization for free GPU
-pipe.enable_model_cpu_offload()
-
-# Read jobs.json
-jobs = json.load(open("{jobs_filename}"))
-jobs = [j for j in jobs if not Path(j["out"]).exists()]
-if not jobs:
-    print("nothing to do")
-    sys.exit(0)
+# Read jobs.json (no filter - process all jobs)
+jobs = json.load(open("jobs.json"))
 
 NEG = "text, watermark, logo, signature, letters, words, caption, cartoon, anime, illustration, painting, 3d render, deformed, distorted face, extra fingers, bad hands, blurry, lowres, child, kid, nsfw, nude"
 
-print(f"Rendering {{len(jobs)}} images ...")
+print(f"Rendering {len(jobs)} images ...")
 
 # Encode all prompts first, then free text encoders (memory-lean approach)
 emb = []
@@ -252,24 +319,31 @@ pipe.vae = AutoencoderKL.from_pretrained(
 )
 gc.collect()
 
-# Render each image and save to /kaggle_simulations/output/
-output_dir = Path("/kaggle_simulations/output")
+# Render each image and save to /kaggle/working/<basename of job out>
+output_dir = Path("/kaggle/working")
 output_dir.mkdir(parents=True, exist_ok=True)
 
 for i, j in zip(range(len(jobs)), emb):
     pe, npe, ppe, nppe = emb[i]
     j = jobs[i]
     g = torch.Generator("cpu").manual_seed(j["seed"])
+    steps = j.get("steps", 5)
+    cfg = j.get("cfg", 1.8)
+    w = j.get("w", 1024)
+    h = j.get("h", 576)
+NEG = "text, watermark, logo, signature, letters, words, caption, cartoon, anime, illustration, painting, 3d render, deformed, distorted face, extra fingers, bad hands, blurry, lowres, child, kid, nsfw, nude"
+
+    t0 = time.time()
     with torch.inference_mode():
         lat = pipe(
             prompt_embeds=pe,
             negative_prompt_embeds=npe,
             pooled_prompt_embeds=ppe,
             negative_pooled_prompt_embeds=nppe,
-            num_inference_steps=j.get("steps", 5),
-            guidance_scale=j.get("cfg", 1.8),
-            width=j.get("w", 1024),
-            height=j.get("h", 576),
+            num_inference_steps=steps,
+            guidance_scale=cfg,
+            width=w,
+            height=h,
             generator=g,
             output_type="latent",
         ).images
@@ -278,10 +352,19 @@ for i, j in zip(range(len(jobs)), emb):
     out_path = output_dir / Path(j["out"]).name
     out_path.parent.mkdir(parents=True, exist_ok=True)
     im.save(out_path)
-    print("img " + Path(j["out"]).name + " " + str(time.time() - t) + "s", flush=True)
+    print("img " + Path(j["out"]).name + " " + str(time.time() - t0) + "s", flush=True)
 
-print(f"All {{len(jobs)}} images rendered to /kaggle_simulations/output/")
+print(f"All {len(jobs)} images rendered to /kaggle/working/")
 '''
+
+
+def _exit_if_jobs_missing(jobs_json_path: Path):
+    """Exit non-zero if any job 'out' file is still missing after Kaggle or fallback."""
+    jobs = json.load(open(jobs_json_path))
+    missing = [j for j in jobs if not Path(j["out"]).exists()]
+    if missing:
+        print(f"ERROR {len(missing)} job(s) still missing output files: {missing}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

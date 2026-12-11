@@ -95,10 +95,6 @@ jobs:
             python curiouscanine/cc_daily.py --date "$DATE" --workdir "$WORK" $STATEFLAG
           fi
 
-      - name: Generate SD Images on Kaggle GPU
-        run: |
-          python generate_sd_jobs.py
-          python kaggle_sd_runner.py jobs.json "$WORK"
       - name: Upload Episode
         run: |
           if [ "$DRY" = "true" ]; then
