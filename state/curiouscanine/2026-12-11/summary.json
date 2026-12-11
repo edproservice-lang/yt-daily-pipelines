@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-11",
+  "title": "Why Does Your Dog Tilt Its Head? (What It Really Means)",
+  "word": "TILT",
+  "provider": "gemini:gemini-3.5-flash-lite",
+  "long_duration": 321.78,
+  "shorts_durations": [
+    23.16,
+    24.92,
+    19.01,
+    24.58,
+    18.51
+  ],
+  "music": "RKVC - Happy Mistake.mp3",
+  "images_rejected": 23,
+  "images_refilled": 23,
+  "fixes": [
+    "Section 0 word count 94 out of range [115, 130], rewriting...",
+    "Section 6 word count 91 out of range [100, 125], rewriting...",
+    "Section 7 word count 88 out of range [100, 125], rewriting...",
+    "Section 8 word count 91 out of range [100, 125], rewriting...",
+    "Grammar fix: 'Tilt Their Head' -> 'Tilt Its Head'",
+    "Grammar fix: 'tilt their head' -> 'tilt its head'",
+    "Grammar fix: 'tilts their head' -> 'tilts its head'",
+    "Grammar fix: 'tilt their head' -> 'tilt its head'"
+  ]
+}

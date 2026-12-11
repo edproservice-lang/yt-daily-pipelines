@@ -1,0 +1,31 @@
+{
+ "word": "TILT",
+ "thumb_lines": [
+  "WHY DOES",
+  "YOUR DOG TILT?"
+ ],
+ "pinned_comment": "Does your furry friend tilt its head whenever you speak to them? Tell us when they do it most, and comment TILT to let us know!",
+ "shorts": [
+  {
+   "title": "Why your dog tilts its head #shorts",
+   "blurb": "Discover the real reason your furry friend cocks their head when you speak! 🐶"
+  },
+  {
+   "title": "Your dog is listening closer than you think #shorts",
+   "blurb": "Find out why that adorable head tilt means they are tuning into every word! 🐾"
+  },
+  {
+   "title": "Why your dog looks at you like this #shorts",
+   "blurb": "See how your canine companion uses their ears to catch your voice! 🐕"
+  },
+  {
+   "title": "Your dog understands more than you know #shorts",
+   "blurb": "Learn why head tilts are the ultimate sign of canine concentration! ✨"
+  },
+  {
+   "title": "Why your dog loves your voice #shorts",
+   "blurb": "Explore the sweet science behind your pet's favorite listening posture! ❤️"
+  }
+ ],
+ "provider": "gemini:gemini-3.5-flash-lite"
+}
