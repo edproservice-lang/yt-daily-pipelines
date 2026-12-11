@@ -106,9 +106,8 @@ jobs:
           python desfecho/pipeline/gen_episode.py "$WORK" ${THEME:+"$THEME"}
           python desfecho/pipeline/storyboard.py "$WORK" 50
           python desfecho/pipeline/build_jobs.py "$WORK"
-          MALLOC_ARENA_MAX=2 python desfecho/pipeline/sd_images.py "$WORK/images/jobs.json" > "$WORK/images/sd.log" 2>&1 &
           python desfecho/pipeline/tts.py "$WORK" > "$WORK/tts.log" 2>&1
-          wait
+          python kaggle_sd_runner.py "$WORK/images/jobs.json" "$WORK"
           python desfecho/pipeline/render.py "$WORK" > "$WORK/render.log" 2>&1
           python desfecho/pipeline/finish.py "$WORK"
           python desfecho/pipeline/shorts.py "$WORK" > "$WORK/shorts.log" 2>&1
