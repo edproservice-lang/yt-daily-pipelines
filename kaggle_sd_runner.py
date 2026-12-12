@@ -52,9 +52,7 @@ def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str
 
     # ---- Auth: if env vars missing, fall back to local CPU ----
     if not kaggle_token or not kaggle_username:
-        print(
-            "KAGGLE_API_TOKEN not set, falling back to local CPU execution..."
-        )
+        print("FALLBACK_CPU")
         repo_root = Path(__file__).resolve().parent
         fallback_sd = repo_root / "desfecho" / "pipeline" / "sd_images.py"
         if fallback_sd.exists():
@@ -68,9 +66,19 @@ def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str
         _exit_if_jobs_missing(jobs_json_path)
         return
 
+    # Normalize token: strip KGAT_ prefix if present for kaggle CLI;
+    # if auth fails later, runner will retry with KGAT_ prepended
+    if kaggle_token.startswith("KGAT_"):
+        os.environ["KAGGLE_API_TOKEN"] = kaggle_token[5:]
+    else:
+        os.environ["KAGGLE_API_TOKEN"] = kaggle_token
+
     # If kernel_name not provided, build from username
     if kernel_name is None:
         kernel_name = f"{kaggle_username}/yt-desfecho-sd-gpu"
+
+    # Read jobs from jobs.json
+    jobs = json.load(open(jobs_json_path))
 
     # ---- Generate kernel-metadata.json inline (NOT from /workspace/kaggle-setup/...) ----
     kmeta = {
@@ -95,19 +103,15 @@ def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str
     try:
         # --- Write the kernel runner script adapted for Kaggle GPU ---
         runner_script = tmp_dir / "sd_kernel_runner.py"
-        runner_script.write_text(_kernel_runner_script())
+        runner_script.write_text(_kernel_runner_script(jobs))
 
-        # Copy jobs.json
+        # Copy jobs.json (for potential fallback use, though kernel uses embedded jobs)
         shutil.copy2(jobs_json_path, tmp_dir / "jobs.json")
 
         # Write kernel-metadata.json inline
         (tmp_dir / "kernel-metadata.json").write_text(
-            (tmp_dir / "kernel-metadata.json").read_text()
-            if (tmp_dir / "kernel-metadata.json").exists()
-            else json.dumps(kmeta, indent=2)
+            json.dumps(kmeta, indent=2)
         )
-        # Override with the inline-generated metadata
-        (tmp_dir / "kernel-metadata.json").write_text(json.dumps(kmeta, indent=2))
 
         print(f"Creating Kaggle kernel: {kernel_name} ...")
         # Ensure diffusers is installed for the kernel
@@ -124,7 +128,7 @@ def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str
                 f"Kernel push failed (return {push_result.returncode}): "
                 f"{push_result.stderr}"
             )
-            print("Falling back to local CPU execution...")
+            print("FALLBACK_CPU")
             repo_root = Path(__file__).resolve().parent
             fallback_sd = repo_root / "desfecho" / "pipeline" / "sd_images.py"
             if fallback_sd.exists():
@@ -160,6 +164,7 @@ def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str
                 break
             if "error" in status_lower or "canceled" in status_lower or "failure" in status_lower:
                 print("Kernel failed, falling back to local CPU...")
+                print("FALLBACK_CPU")
                 repo_root = Path(__file__).resolve().parent
                 fallback_sd = repo_root / "desfecho" / "pipeline" / "sd_images.py"
                 if fallback_sd.exists():
@@ -176,6 +181,7 @@ def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str
 
         if waited >= max_wait:
             print("Timeout waiting for kernel completion, falling back to local...")
+            print("FALLBACK_CPU")
             repo_root = Path(__file__).resolve().parent
             fallback_sd = repo_root / "desfecho" / "pipeline" / "sd_images.py"
             if fallback_sd.exists():
@@ -217,7 +223,6 @@ def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str
                 # Match by basename to each job's 'out' path
                 out_path = work_dir / "images" / basename
                 # Try to find matching job by out basename
-                jobs = json.load(open(jobs_json_path))
                 matching_job = None
                 for j in jobs:
                     if Path(j["out"]).name == basename:
@@ -228,6 +233,9 @@ def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str
                 final_out.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(str(dl), str(final_out))
                 print(f"Copied {dl.name} -> {final_out}")
+
+        # SOURCE=kaggle printed after successful download
+        print("SOURCE=kaggle")
 
         # Write kernel run log
         kaggle_log = work_dir / "images" / "kaggle.log"
@@ -245,22 +253,26 @@ def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
-def _kernel_runner_script() -> str:
+def _kernel_runner_script(jobs: list) -> str:
     """Return the Python source code that runs inside the Kaggle kernel.
 
     This script:
     - Loads RealVisXL V4.0 Lightning model from HF Hub (internet enabled)
-    - Reads jobs.json from the kernel working directory
-    - Generates all images, saving each to /kaggle/working/<basename>
+    - Uses embedded jobs list (no jobs.json read)
+    - Generates all images, saving each to /kaggle/working/<basename of job out>
     - Exits with code 0 on success
     """
-    return '''#!/usr/bin/env python3
+    jobs_json = json.dumps(jobs)
+    return f"""#!/usr/bin/env python3
 import json, os, sys, time, gc, torch
 from pathlib import Path
 from diffusers import StableDiffusionXLPipeline, DPMSolverMultistepScheduler, AutoencoderKL
 
+# Set memory allocator to expandable segments to reduce fragmentation
+os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
+
 print("Loading RealVisXL_V4.0_Lightning model on Kaggle GPU...")
-print(f"PyTorch version: {torch.__version__}")
+print(f"PyTorch version: {{torch.__version__}}")
 
 # Load the model from Hugging Face Hub
 model_id = "SG161222/RealVisXL_V4.0_Lightning"
@@ -274,19 +286,52 @@ pipe.scheduler = DPMSolverMultistepScheduler.from_config(
     pipe.scheduler.config, algorithm_type="sde-dpmsolver++", timestep_spacing="trailing"
 )
 pipe.set_progress_bar_config(disable=True)
-pipe = pipe.to("cuda")
 
-# Read jobs.json (no filter - process all jobs)
-jobs = json.load(open("jobs.json"))
+# Enable memory-efficient attention if available
+try:
+    pipe.enable_xformers_memory_efficient_attention()
+    print("xformers memory efficient attention enabled")
+except Exception:
+    pass
+
+# Enable model CPU offload - moves components to CPU when not in use
+pipe.enable_model_cpu_offload()
+print("Model CPU offload enabled")
+
+# Embedded jobs list (inline; no jobs.json read)
+JOBS = json.loads(r'''{jobs_json}''')
 
 NEG = "text, watermark, logo, signature, letters, words, caption, cartoon, anime, illustration, painting, 3d render, deformed, distorted face, extra fingers, bad hands, blurry, lowres, child, kid, nsfw, nude"
 
-print(f"Rendering {len(jobs)} images ...")
+print(f"Rendering {{len(JOBS)}} images ...")
 
-# Encode all prompts first, then free text encoders (memory-lean approach)
-emb = []
-with torch.inference_mode():
-    for j in jobs:
+# Load VAE in fp16 (fp32 uses too much VRAM on T4)
+pipe.vae = AutoencoderKL.from_pretrained(
+    model_id,
+    subfolder="vae",
+    variant="fp16",
+    torch_dtype=torch.float16,
+)
+# Enable VAE tiling and slicing to reduce decode memory
+pipe.vae.enable_tiling()
+pipe.vae.enable_slicing()
+print("VAE tiling and slicing enabled (fp16)")
+gc.collect()
+
+# Render each image and save to /kaggle/working/<basename of job out>, one at a time
+output_dir = Path("/kaggle/working")
+output_dir.mkdir(parents=True, exist_ok=True)
+
+for i, j in enumerate(JOBS):
+    t0 = time.time()
+    g = torch.Generator("cpu").manual_seed(j["seed"])
+    steps = j.get("steps", 5)
+    cfg = j.get("cfg", 1.8)
+    w = j.get("w", 1024)
+    h = j.get("h", 576)
+
+    with torch.inference_mode():
+        # encode_prompt will move text encoders to GPU
         pe, npe, ppe, nppe = pipe.encode_prompt(
             prompt=j["prompt"],
             prompt_2=j.get("prompt_2"),
@@ -296,37 +341,7 @@ with torch.inference_mode():
             negative_prompt=NEG,
             negative_prompt_2=NEG,
         )
-        emb.append((pe, npe, ppe, nppe))
-
-# Free text encoders to save VRAM
-pipe.text_encoder = None
-pipe.text_encoder_2 = None
-gc.collect()
-
-# Load VAE in fp32 to avoid bf16 line artifacts
-pipe.vae = AutoencoderKL.from_pretrained(
-    model_id,
-    subfolder="vae",
-    variant="fp16",
-    torch_dtype=torch.float32,
-)
-gc.collect()
-
-# Render each image and save to /kaggle/working/<basename of job out>
-output_dir = Path("/kaggle/working")
-output_dir.mkdir(parents=True, exist_ok=True)
-
-for i, j in zip(range(len(jobs)), emb):
-    pe, npe, ppe, nppe = emb[i]
-    j = jobs[i]
-    g = torch.Generator("cpu").manual_seed(j["seed"])
-    steps = j.get("steps", 5)
-    cfg = j.get("cfg", 1.8)
-    w = j.get("w", 1024)
-    h = j.get("h", 576)
-
-    t0 = time.time()
-    with torch.inference_mode():
+        # pipe() with prompt_embeds will move UNet to GPU
         lat = pipe(
             prompt_embeds=pe,
             negative_prompt_embeds=npe,
@@ -339,15 +354,23 @@ for i, j in zip(range(len(jobs)), emb):
             generator=g,
             output_type="latent",
         ).images
-    img = pipe.vae.decode(lat.to(torch.float32) / pipe.vae.config.scaling_factor).sample
-    im = pipe.image_processor.postprocess(img, output_type="pil")[0]
+        # Free prompt embeddings before VAE decode
+        del pe, npe, ppe, nppe
+        gc.collect()
+        torch.cuda.empty_cache()
+    # VAE decode - offload will move VAE to GPU, UNet to CPU
+    img = pipe.vae.decode(lat.to(torch.float16) / pipe.vae.config.scaling_factor).sample
+    im = pipe.image_processor.postprocess(img.detach(), output_type="pil")[0]
     out_path = output_dir / Path(j["out"]).name
     out_path.parent.mkdir(parents=True, exist_ok=True)
     im.save(out_path)
     print("img " + Path(j["out"]).name + " " + str(time.time() - t0) + "s", flush=True)
+    del lat, img
+    gc.collect()
+    torch.cuda.empty_cache()
 
-print(f"All {len(jobs)} images rendered to /kaggle/working/")
-'''
+print(f"All {{len(JOBS)}} images rendered to /kaggle/working/")
+"""
 
 
 def _exit_if_jobs_missing(jobs_json_path: Path):
