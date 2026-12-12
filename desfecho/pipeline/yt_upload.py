@@ -649,6 +649,7 @@ def main():
     p_ep.add_argument("--privacy", default="public", help="Privacy status")
     p_ep.add_argument("--schedule", dest="schedule", action="store_true", default=True, help="Enable staggered scheduling (default)")
     p_ep.add_argument("--no-schedule", dest="schedule", action="store_false", help="Disable scheduling, upload immediately")
+    p_ep.add_argument("--schedule-shorts-only", action="store_true", help="Schedule shorts only, publish long video immediately")
     add_channel_args(p_ep)
 
     p_sch = subparsers.add_parser("schedule", help="Print planned publish times for a channel")
