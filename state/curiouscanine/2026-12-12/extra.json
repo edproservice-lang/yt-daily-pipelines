@@ -1,0 +1,31 @@
+{
+ "word": "YAWN",
+ "thumb_lines": [
+  "YOUR DOG",
+  "YAWNS AT YOU?"
+ ],
+ "pinned_comment": "When does your dog yawn the most during the day? Let us know below and comment YAWN!",
+ "shorts": [
+  {
+   "title": "Why your dog yawns when you talk #shorts",
+   "blurb": "Find out what your dog is really trying to tell you with those cute yawns! 🐶"
+  },
+  {
+   "title": "Your dog is listening when they yawn #shorts",
+   "blurb": "Discover the secret meaning behind your dog's sleepy face during conversations! 🥱"
+  },
+  {
+   "title": "Why your dog yawns at you #shorts",
+   "blurb": "See why this common canine habit shows deep trust and connection! ❤️"
+  },
+  {
+   "title": "Your dog's secret language of yawns #shorts",
+   "blurb": "Learn how your dog uses gentle yawns to stay calm and happy! ✨"
+  },
+  {
+   "title": "Why your dog mirrors your yawns #shorts",
+   "blurb": "Explore the amazing empathy your furry friend shares with you every day! 🐾"
+  }
+ ],
+ "provider": "gemini:gemini-3.5-flash-lite"
+}

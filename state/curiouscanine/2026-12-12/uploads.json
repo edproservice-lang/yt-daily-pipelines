@@ -1,0 +1,64 @@
+{
+  "shorts": {
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-12/short1.mp4": {
+      "id": "YN4lG4bnqXY",
+      "url": "https://youtu.be/YN4lG4bnqXY",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-12T20:30:00Z",
+      "publish_at": "2026-12-12T20:30:00Z"
+    },
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-12/short2.mp4": {
+      "id": "GUCH1NmF810",
+      "url": "https://youtu.be/GUCH1NmF810",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-13T00:00:00Z",
+      "publish_at": "2026-12-13T00:00:00Z"
+    },
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-12/short3.mp4": {
+      "id": "waIPcM5vLyc",
+      "url": "https://youtu.be/waIPcM5vLyc",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-13T03:30:00Z",
+      "publish_at": "2026-12-13T03:30:00Z"
+    },
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-12/short4.mp4": {
+      "id": "_3MdsrCW1uA",
+      "url": "https://youtu.be/_3MdsrCW1uA",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-13T13:00:00Z",
+      "publish_at": "2026-12-13T13:00:00Z"
+    },
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-12/short5.mp4": {
+      "id": "6z0mMlWFFvk",
+      "url": "https://youtu.be/6z0mMlWFFvk",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-13T16:15:00Z",
+      "publish_at": "2026-12-13T16:15:00Z"
+    }
+  },
+  "full": {
+    "id": "-l1Y2VKKQJI",
+    "url": "https://youtu.be/-l1Y2VKKQJI",
+    "requested": "public",
+    "privacy": "public",
+    "forced_private": false,
+    "playlist": {
+      "id": "PLHIsdecjM3-8",
+      "title": "Why Dogs Do That",
+      "item_id": "UExISXNkZWNqTTMtOC41MzJCQjBCNDIyRkJDN0VD"
+    },
+    "comment": {
+      "id": "Ugxgs51E-uyz4JNeA_14AaABAg"
+    }
+  }
+}

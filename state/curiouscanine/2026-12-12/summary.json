@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-12",
+  "title": "Why Does Your Dog Yawn When You Talk to Them? (What It Really Means)",
+  "word": "YAWN",
+  "provider": "gemini:gemini-3.5-flash-lite",
+  "long_duration": 318.5,
+  "shorts_durations": [
+    24.92,
+    21.67,
+    22.71,
+    25.3,
+    25.54
+  ],
+  "music": "The Green Orbs - Bike Rides.mp3",
+  "images_rejected": 34,
+  "images_refilled": 34,
+  "fixes": [
+    "Section 0 word count 100 out of range [115, 130], rewriting...",
+    "Section 2 word count 87 out of range [100, 125], rewriting...",
+    "Section 3 word count 86 out of range [100, 125], rewriting...",
+    "Section 4 word count 81 out of range [100, 125], rewriting...",
+    "Section 5 word count 80 out of range [100, 125], rewriting...",
+    "Section 6 word count 78 out of range [100, 125], rewriting...",
+    "Section 7 word count 78 out of range [100, 125], rewriting...",
+    "Section 8 word count 79 out of range [100, 125], rewriting..."
+  ]
+}
