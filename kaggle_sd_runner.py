@@ -66,12 +66,11 @@ def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str
         _exit_if_jobs_missing(jobs_json_path)
         return
 
-    # Normalize token: strip KGAT_ prefix if present for kaggle CLI;
-    # if auth fails later, runner will retry with KGAT_ prepended
+    # Normalize token: ensure KGAT_ prefix for Kaggle CLI 2.2.5+
     if kaggle_token.startswith("KGAT_"):
-        os.environ["KAGGLE_API_TOKEN"] = kaggle_token[5:]
-    else:
         os.environ["KAGGLE_API_TOKEN"] = kaggle_token
+    else:
+        os.environ["KAGGLE_API_TOKEN"] = "KGAT_" + kaggle_token
 
     # If kernel_name not provided, build from username
     if kernel_name is None:
@@ -165,6 +164,8 @@ def run_kaggle_gpu_render(jobs_json_path: Path, work_dir: Path, kernel_name: str
             if "error" in status_lower or "canceled" in status_lower or "failure" in status_lower:
                 print("Kernel failed, falling back to local CPU...")
                 print("FALLBACK_CPU")
+                print(f"Kernel status stdout: {status_result.stdout.strip()}")
+                print(f"Kernel status stderr: {status_result.stderr.strip()}")
                 repo_root = Path(__file__).resolve().parent
                 fallback_sd = repo_root / "desfecho" / "pipeline" / "sd_images.py"
                 if fallback_sd.exists():
