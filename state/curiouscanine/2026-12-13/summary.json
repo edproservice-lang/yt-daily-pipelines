@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-13",
+  "title": "Why Does Your Dog Bark at Nothing? (What It Really Means)",
+  "word": "BARK",
+  "provider": "gemini:gemini-3.5-flash-lite",
+  "long_duration": 368.12,
+  "shorts_durations": [
+    19.47,
+    20.58,
+    20.58,
+    22.3,
+    18.33
+  ],
+  "music": "The Green Orbs - Bubble Bath.mp3",
+  "images_rejected": 53,
+  "images_refilled": 50,
+  "fixes": [
+    "Section 0 word count 105 out of range [115, 130], rewriting..."
+  ]
+}

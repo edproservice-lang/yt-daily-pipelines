@@ -1,0 +1,31 @@
+{
+ "word": "BARK",
+ "thumb_lines": [
+  "WHY DO THEY",
+  "BARK AT AIR?"
+ ],
+ "pinned_comment": "When does your dog do this the most? Comment BARK",
+ "shorts": [
+  {
+   "title": "Why your dog barks at empty space #shorts",
+   "blurb": "Your dog hears things you never will! 🐾"
+  },
+  {
+   "title": "Your dog sees movement you miss #shorts",
+   "blurb": "Their eyes catch tiny flickers of light instantly! ✨"
+  },
+  {
+   "title": "Why your dog tracks invisible scents #shorts",
+   "blurb": "Air currents bring secret smells right to them! 🌬️"
+  },
+  {
+   "title": "Your dog hears through solid walls #shorts",
+   "blurb": "Their ears pick up distant sounds with ease! 🎧"
+  },
+  {
+   "title": "Why your dog checks the quiet room #shorts",
+   "blurb": "Every little household settling noise matters to them! 🏡"
+  }
+ ],
+ "provider": "gemini:gemini-3.5-flash-lite"
+}
