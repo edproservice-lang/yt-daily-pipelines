@@ -1,0 +1,31 @@
+{
+ "word": "SNIFF",
+ "thumb_lines": [
+  "YOUR DOG",
+  "SNIFFS ALL?"
+ ],
+ "pinned_comment": "When does your dog start a sniff spree? comment SNIFF",
+ "shorts": [
+  {
+   "title": "Why your dog sniffs your hand #shorts",
+   "blurb": "Your dog checks your hand for clues 🐾"
+  },
+  {
+   "title": "Your dog sniffs new toys first #shorts",
+   "blurb": "New toys get a sniff test first 🎾"
+  },
+  {
+   "title": "Why your dog sniffs before a walk #shorts",
+   "blurb": "Pre‑walk sniffing reveals the route 🚶"
+  },
+  {
+   "title": "Your dog sniffs rain in the air #shorts",
+   "blurb": "Rain smells alert your pup 🌧️"
+  },
+  {
+   "title": "Why your dog sniffs every corner #shorts",
+   "blurb": "Corners hold hidden stories for dogs 🏠"
+  }
+ ],
+ "provider": "groq:openai/gpt-oss-120b"
+}
