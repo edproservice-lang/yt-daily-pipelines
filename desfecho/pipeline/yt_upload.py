@@ -74,6 +74,100 @@ def is_desfecho_channel(channel):
     """True for Desfecho, including the default when --channel is omitted."""
     return channel != "curiouscanine"
 
+def contains_synthetic_media_for(channel):
+    """Both channels publish AI-made content, so every upload (long + Shorts,
+    Desfecho and Curious Canine) discloses altered/synthetic media via
+    status.containsSyntheticMedia on videos.insert."""
+    return True
+
+def ensure_full_video_link(description, full_url, lead_in):
+    """Guarantee the full-video link is in a Short description.
+
+    The Shorts 'related video' chip shown in the player can only be set in
+    YouTube Studio/the app; the Data API exposes no field for it. The link
+    therefore has to travel in the description (and in a channel comment,
+    see post_link_comment) on every Short, whatever the meta contains.
+    """
+    desc = (description or "").replace("{LONG_URL}", full_url).replace("LONG_URL", full_url)
+    if full_url not in desc:
+        desc = f"{lead_in.format(url=full_url)}\n\n{desc}".strip()
+    return desc
+
+def link_comment_text(lang, full_url):
+    if lang and lang.startswith("en"):
+        return f"▶️ Watch the full video here: {full_url}"
+    return f"▶️ Assista ao vídeo completo aqui: {full_url}"
+
+def post_link_comment(yt, video_id, text):
+    """Post the channel comment carrying the full-video link on a Short.
+    Returns the comment thread id, or None if the API refused (e.g. the
+    Short is still private/scheduled); callers then mark it pending."""
+    try:
+        res = yt.commentThreads().insert(
+            part="snippet",
+            body={"snippet": {"videoId": video_id,
+                              "topLevelComment": {"snippet": {"textOriginal": text}}}},
+        ).execute()
+        return res.get("id")
+    except Exception as e:
+        print(f"Warning: link comment on {video_id} not posted yet: {e}", file=sys.stderr)
+        return None
+
+def post_pending_link_comments(yt, channel, lang, max_posts=10):
+    """Catch-up for Shorts uploaded in previous runs whose link comment is
+    still pending (they were scheduled/private at upload time), plus recent
+    Shorts from before link comments existed. Scans the committed
+    state/<channel>/<date>/uploads.json files (last 3 date dirs); the
+    workflow's 'git add state' commits the updated records."""
+    ch = "curiouscanine" if channel == "curiouscanine" else "desfecho"
+    state_root = Path.cwd() / "state" / ch
+    if not state_root.is_dir():
+        return 0
+    posted = 0
+    now = datetime.now(ZoneInfo("UTC"))
+    date_dirs = sorted([d for d in state_root.iterdir() if d.is_dir()], reverse=True)[:3]
+    for date_dir in date_dirs:
+        uploads_path = date_dir / "uploads.json"
+        if not uploads_path.exists():
+            continue
+        try:
+            data = json.loads(uploads_path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        full_url = (data.get("full") or {}).get("url")
+        if not full_url:
+            continue
+        changed = False
+        for entry in (data.get("shorts") or {}).values():
+            if posted >= max_posts:
+                break
+            if not isinstance(entry, dict) or not entry.get("id") or entry.get("link_comment"):
+                continue
+            publish_at = entry.get("publishAt") or entry.get("publish_at")
+            if publish_at:
+                try:
+                    if datetime.fromisoformat(str(publish_at).replace("Z", "+00:00")) > now:
+                        continue
+                except ValueError:
+                    pass
+            try:
+                items = yt.videos().list(part="status", id=entry["id"]).execute().get("items", [])
+                if not items or items[0].get("status", {}).get("privacyStatus") != "public":
+                    continue
+            except Exception as e:
+                print(f"Warning: could not check {entry['id']} for link comment: {e}", file=sys.stderr)
+                continue
+            thread_id = post_link_comment(yt, entry["id"], link_comment_text(lang, entry.get("full_url") or full_url))
+            if thread_id:
+                entry["link_comment"] = {"id": thread_id}
+                entry.pop("link_comment_pending", None)
+                changed = True
+                posted += 1
+                print(f"Link comment posted on Short {entry['id']}: {thread_id}", flush=True)
+        if changed:
+            uploads_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return posted
+
 def parse_tags(tags):
     if isinstance(tags, str):
         return [t.strip() for t in tags.split(",") if t.strip()]
@@ -173,7 +267,7 @@ def resolve_path(outdir, path_str):
         return p_out
     return p
 
-def upload_video(yt, file, title, description, tags, category_id="24", privacy="public", thumbnail=None, lang="pt-BR", contains_synthetic_media=False, publish_at=None):
+def upload_video(yt, file, title, description, tags, category_id="24", privacy="public", thumbnail=None, lang="pt-BR", contains_synthetic_media=True, publish_at=None):
     tags_list = parse_tags(tags)
     title = title[:100]
     description = description[:4900]
@@ -249,6 +343,7 @@ def upload_video(yt, file, title, description, tags, category_id="24", privacy="
         print(f"FORCED_PRIVATE: YouTube set video {vid} to private (unaudited API project); flip to public in Studio", flush=True)
         
     result = {
+        "containsSyntheticMedia": bool(contains_synthetic_media),
         "id": vid,
         "url": f"https://youtu.be/{vid}",
         "requested": privacy,
@@ -263,6 +358,7 @@ def upload_video(yt, file, title, description, tags, category_id="24", privacy="
 def cmd_video(args):
     creds = get_credentials(token_path=args.token, channel=args.channel)
     yt = build("youtube", "v3", credentials=creds)
+
     
     title = args.title
     description = args.description or ""
@@ -292,7 +388,7 @@ def cmd_video(args):
         privacy=args.privacy,
         thumbnail=args.thumbnail,
         lang=lang,
-        contains_synthetic_media=is_desfecho_channel(args.channel),
+        contains_synthetic_media=contains_synthetic_media_for(args.channel),
         publish_at=args.publish_at,
     )
     
@@ -381,11 +477,7 @@ def cmd_episode(args):
                 raise FileNotFoundError(f"Short video file {idx} not found: {s.get('file')}")
             s_title = ensure_shorts(s.get("title", f"Short {idx}"))
             
-            s_desc = s.get("description", "")
-            if is_canine_layout:
-                s_desc = s_desc.replace("{LONG_URL}", "<FULL_URL>").replace("LONG_URL", "<FULL_URL>")
-            else:
-                s_desc = f"{lead_in.format(url='<FULL_URL>')}\n\n{s_desc}"
+            s_desc = ensure_full_video_link(s.get("description", ""), "<FULL_URL>", lead_in)
             if "#shorts" not in s_desc.lower():
                 s_desc = s_desc.strip() + " #shorts"
                 
@@ -442,6 +534,11 @@ def cmd_episode(args):
         
     creds = get_credentials(token_path=args.token, channel=args.channel)
     yt = build("youtube", "v3", credentials=creds)
+
+    try:
+        post_pending_link_comments(yt, args.channel, lang)
+    except Exception as e:
+        print(f"Warning: pending link comments catch-up failed: {e}", file=sys.stderr)
     
     full_publish_at = None
     if plan and plan["long"]["scheduled"] and not schedule_shorts_only:
@@ -464,7 +561,7 @@ def cmd_episode(args):
             privacy=args.privacy,
             thumbnail=str(thumbnail_file) if thumbnail_file else None,
             lang=lang,
-            contains_synthetic_media=is_desfecho_channel(args.channel),
+            contains_synthetic_media=contains_synthetic_media_for(args.channel),
             publish_at=full_publish_at,
         )
         uploads_data["full"] = full_result
@@ -553,11 +650,7 @@ def cmd_episode(args):
         print(f"Uploading short {idx}: {s_file_str}...", flush=True)
         s_title = ensure_shorts(s.get("title", f"Short {idx}"))
         
-        s_desc = s.get("description", "")
-        if is_canine_layout:
-            s_desc = s_desc.replace("{LONG_URL}", full_url).replace("LONG_URL", full_url)
-        else:
-            s_desc = f"{lead_in.format(url=full_url)}\n\n{s_desc}"
+        s_desc = ensure_full_video_link(s.get("description", ""), full_url, lead_in)
             
         if "#shorts" not in s_desc.lower():
             s_desc = s_desc.strip() + " #shorts"
@@ -576,9 +669,15 @@ def cmd_episode(args):
             privacy=args.privacy,
             thumbnail=None,
             lang=lang,
-            contains_synthetic_media=is_desfecho_channel(args.channel),
+            contains_synthetic_media=contains_synthetic_media_for(args.channel),
             publish_at=short_publish_at,
         )
+        s_result["full_url"] = full_url
+        thread_id = post_link_comment(yt, s_result["id"], link_comment_text(lang, full_url))
+        if thread_id:
+            s_result["link_comment"] = {"id": thread_id}
+        else:
+            s_result["link_comment_pending"] = True
         uploads_data["shorts"][s_file_str] = s_result
         uploads_path.write_text(json.dumps(uploads_data, ensure_ascii=False, indent=2), encoding="utf-8")
         
