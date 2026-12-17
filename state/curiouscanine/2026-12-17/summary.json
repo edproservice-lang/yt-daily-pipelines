@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-17",
+  "title": "Why Does Your Dog Smell the Ground So Much? (What It Really Means)",
+  "word": "SNIFF",
+  "provider": "gemini:gemini-3.5-flash-lite",
+  "long_duration": 342.82,
+  "shorts_durations": [
+    18.5,
+    20.04,
+    20.58,
+    19.26,
+    19.5
+  ],
+  "music": "The Green Orbs - Dancing on Green Grass.mp3",
+  "images_rejected": 23,
+  "images_refilled": 20,
+  "fixes": [
+    "Section 1 word count 59 out of range [25, 40], rewriting...",
+    "Section 5 word count 91 out of range [100, 125], rewriting...",
+    "Section 7 word count 83 out of range [100, 125], rewriting...",
+    "Section 8 word count 85 out of range [100, 125], rewriting...",
+    "Enforced standard CTA text for section 1.",
+    "Appended word to final section."
+  ]
+}
