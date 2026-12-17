@@ -10,6 +10,14 @@ OUT = Path(sys.argv[1]).resolve(); W, H, FPS = 1920, 1080, 30
 XF = 1.2; TAIL = 20.0; WORKERS = int(os.environ.get("RENDER_WORKERS", "8"))
 R = OUT/"render"; R.mkdir(exist_ok=True)
 VIDEO_OUT = Path(os.environ.get("NOVELA_VIDEO_OUT", str(OUT/"video.mp4")))
+# Standard 20 s end screen (long-form only): framed placeholders for 2 next-video cards +
+# centre Subscribe button, plus a fixed spoken CTA (Sulafat) at the start of the outro.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
+from endscreen import make_endscreen  # noqa: E402
+ENDSCREEN = np.asarray(make_endscreen("desfecho").resize((W, H)), dtype=np.float32)
+OUTRO_VOICE = Path(__file__).resolve().parent / "assets" / "outro_cta_sulafat.wav"
+OUTRO_VOICE_DELAY = 0.4  # seconds after the narration ends
+END_XF = 0.8  # crossfade from the last story frame into the end screen
 MUSIC_DIR = Path("/workspace/ped-grokbot/music")
 MUSIC_LIBRARY = Path("/workspace/music-library/desfecho")
 MUSIC_FALLBACK = MUSIC_DIR / "good-night.mp3"
@@ -97,8 +105,13 @@ def frame(n):
         f = kb_frame(act[0] if act else len(sched) - 1, t)
     if cs <= t <= ce:  # slight dim during CTA so the card reads well
         d = min(t - cs, ce - t, 0.8) / 0.8; f *= (1 - 0.25 * d)
-    if t > NAR:  # calm tail: gentle dim for end-screen elements
-        d = min((t - NAR) / 3, 1); f *= (1 - 0.45 * d)
+    if t > NAR:  # 20 s end screen canvas (replaces the old dimmed tail)
+        w = ease(min((t - NAR) / END_XF, 1))
+        if w < 1:
+            d = min((t - NAR) / 3, 1); f = f * (1 - 0.45 * d)
+            f = f * (1 - w) + ENDSCREEN * w
+        else:
+            return ENDSCREEN.astype(np.uint8)
     L = overlay(t) * 255
     f = 255 - (255 - f) * (255 - L) / 255  # screen blend
     return np.clip(f, 0, 255).astype(np.uint8)
@@ -139,7 +152,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         tot = sum(len(c) for c in chunks); t = s["start"]; D = s["end"] - s["start"]
         for c in chunks:
             d = D * len(c) / tot
-            ev.append(f"Dialogue: 0,{ass_time(t)},{ass_time(t+d)},Default,,0,0,0,,{c}"); t += d
+            # subtitles never run into the end screen
+            if t < NAR - END_XF:
+                ev.append(f"Dialogue: 0,{ass_time(t)},{ass_time(min(t + d, NAR - END_XF))},Default,,0,0,0,,{c}")
+            t += d
     a, b = tm["cta_start"], tm["cta_end"] + 0.6
     ev.append(f"Dialogue: 1,{ass_time(a)},{ass_time(b)},CTA,,0,0,0,,{{\\fad(400,400)}}CURTA  •  COMPARTILHE  •  INSCREVA-SE  •  ATIVE O SININHO")
     ev.append(f"Dialogue: 1,{ass_time(a+1.5)},{ass_time(b)},CTA2,,0,0,0,,{{\\fad(500,400)}}Comente: {tm['cta_word'].upper()}")
@@ -169,12 +185,14 @@ if __name__ == "__main__":
     (R/"parts.txt").write_text("".join(f"file '{p}'\n" for p in parts))
     subs(); mb = music()
     # voice -16 LUFS; music bed -20 LUFS * 0.12 (~ -18 dB) under voice; louder in tail, fade out
+    outro_ms = int(round((NAR + OUTRO_VOICE_DELAY) * 1000))
     fc = (f"[1:a]aresample=44100,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-1.5:LRA=9,apad=whole_dur={TOTAL:.2f}[v];"
           f"[2:a]volume='if(lt(t,{NAR:.2f}),0.16,0.16+0.30*min((t-{NAR:.2f})/3,1))':eval=frame,afade=t=in:d=2,afade=t=out:st={TOTAL-5:.2f}:d=5[m];"
-          f"[v][m]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a];"
+          f"[3:a]aresample=44100,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-1.5:LRA=9,adelay={outro_ms}:all=1,apad=whole_dur={TOTAL:.2f}[o];"
+          f"[v][m][o]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.95[a];"
           f"[0:v]subtitles={R/'subs.ass'}:fontsdir=/usr/share/fonts/truetype/dejavu[vv]")
     log("final encode (subs + music)")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(R/"parts.txt"), "-i", str(OUT/"narration.wav"), "-stream_loop", "-1", "-i", str(mb),
-                    "-filter_complex", fc, "-map", "[vv]", "-map", "[a]", "-t", f"{TOTAL:.2f}", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+                    "-i", str(OUTRO_VOICE), "-filter_complex", fc, "-map", "[vv]", "-map", "[a]", "-t", f"{TOTAL:.2f}", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
                     "-pix_fmt", "yuv420p", "-r", str(FPS), "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(VIDEO_OUT)], check=True)
     log(f"video ok {VIDEO_OUT} {VIDEO_OUT.stat().st_size/1e6:.1f} MB")

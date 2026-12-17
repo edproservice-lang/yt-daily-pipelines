@@ -27,6 +27,14 @@ from pick import pick_track  # noqa: E402
 FONT = "DejaVu Sans"
 WORD = os.environ.get("CC_WORD", "KISSES").upper()
 WORD_TIMES = []
+# Standard 20 s end screen appended to the LONG video only (Shorts unchanged):
+# framed placeholders for 2 next-video cards + centre Subscribe button, plus a fixed
+# spoken CTA (edge-tts en-US-AvaNeural, same voice as the narration) at its start.
+OUTRO_SECONDS = 20.0
+OUTRO_XF = 0.8
+OUTRO_VOICE_DELAY = 0.4
+OUTRO_VOICE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "outro_cta_ava.wav")
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 PARTICLE_VERSION = 2
@@ -279,6 +287,19 @@ def build(idxs, W, H, out, short=False, endcard=None, dry_run=False, img_dir="im
             ass.append(f"Dialogue: 0,{ts(a)},{ts(b)},D,{''.join(w[0] for w in grp).strip()}")
     if endcard:
         ass.append(f"Dialogue: 0,{ts(total-3)},{ts(total)},D,{endcard}")
+    if not short and not endcard:
+        # long video: no story subtitle may linger into the end screen
+        fixed = []
+        for line in ass:
+            parts = line.split(",", 9)
+            if line.startswith("Dialogue: 0,") and len(parts) == 10:
+                hh, mm, ss = parts[2].split(":")
+                end_s = int(hh) * 3600 + int(mm) * 60 + float(ss)
+                if end_s > total - OUTRO_XF:
+                    parts[2] = ts(total - OUTRO_XF)
+                    line = ",".join(parts)
+            fixed.append(line)
+        ass = fixed
     # comment-word overlay: big text when WORD is spoken (whisper word timings)
     for k, i in enumerate(idxs):
         if WORD in texts[i]:
@@ -291,7 +312,7 @@ def build(idxs, W, H, out, short=False, endcard=None, dry_run=False, img_dir="im
                 pos = texts[i].index(WORD) / len(texts[i])
                 t0 = dur[i] * pos
             a = starts[k] + max(0, t0 - 0.3)
-            b = min(total, a + 4.0)
+            b = min(total - (0 if short else OUTRO_XF), a + 4.0)
             ass.append(f"Dialogue: 2,{ts(a)},{ts(b)},W,{{\\fad(150,200)}}Comment: {WORD}")
             WORD_TIMES.append((out, round(a, 2), round(b, 2)))
     open(f"{wd}/s.ass", "w").write("\n".join(ass))
@@ -320,15 +341,48 @@ def build(idxs, W, H, out, short=False, endcard=None, dry_run=False, img_dir="im
     except Exception:
         pass
     particles = ensure_particles(W, H)
+    # long video: keep the music going into the 20 s end screen (fade happens at the very end)
+    story_fade = "" if not (short or endcard) else f",afade=t=out:st={total-3}:d=3"
     fc = (
         f"[1:a]apad[n];[2:a]volume=-23dB,afade=t=in:st=0:d=2[m];"
-        f"[n][m]amix=inputs=2:duration=first:normalize=0,afade=t=out:st={total-3}:d=3[a];"
+        f"[n][m]amix=inputs=2:duration=first:normalize=0{story_fade}[a];"
         + _particle_blend_vfilter(3, with_subs=f"{wd}/s.ass")
     )
+    if short or endcard:
+        sh(
+            f"""ffmpeg -y -v error -i {wd}/v.mp4 -i {wd}/nar.wav -stream_loop -1 -i '{music}' -i '{particles}' -filter_complex "{fc}" -map "[v]" -map "[a]" -t {total} -c:v libx264 -preset veryfast -crf 23 -c:a aac -b:a 160k -movflags +faststart {out}"""
+        )
+        return total, segs, report
+
+    # ---- long video: story, then the standard 20 s end screen ----
+    story_total = total
+    final_total = story_total + OUTRO_SECONDS
+    story_mp4 = f"{wd}/story.mp4"
     sh(
-        f"""ffmpeg -y -v error -i {wd}/v.mp4 -i {wd}/nar.wav -stream_loop -1 -i '{music}' -i '{particles}' -filter_complex "{fc}" -map "[v]" -map "[a]" -t {total} -c:v libx264 -preset veryfast -crf 23 -c:a aac -b:a 160k -movflags +faststart {out}"""
+        f"""ffmpeg -y -v error -i {wd}/v.mp4 -i {wd}/nar.wav -stream_loop -1 -i '{music}' -i '{particles}' -filter_complex "{fc}" -map "[v]" -map "[a]" -t {story_total} -c:v libx264 -preset veryfast -crf 23 -c:a aac -b:a 160k -ar 24000 -ac 1 {story_mp4}"""
     )
-    return total, segs, report
+    sys.path.insert(0, os.path.join(REPO_ROOT, "common"))
+    from endscreen import make_endscreen
+    es_png = f"{wd}/endscreen.png"
+    make_endscreen("curiouscanine").resize((W, H)).save(es_png)
+    outro_ms = int(round((story_total + OUTRO_VOICE_DELAY) * 1000))
+    # music stays at the story level (-23 dB) through the outro and fades over the last 4.5 s
+    fc2 = (
+        f"[0:v]fps=24,scale={W}:{H},setsar=1,format=yuv420p[es];"
+        f"[1:v]fps=24,scale={W}:{H},setsar=1,format=yuv420p[st];"
+        f"[st][es]xfade=transition=fade:duration={OUTRO_XF}:offset={max(story_total - OUTRO_XF, 0):.3f},fps=24[v];"
+        f"[1:a]aresample=24000,aformat=channel_layouts=mono,apad=whole_dur={final_total:.3f}[sa];"
+        # continue the same music bed (same level as in the story) under the end screen
+        f"[3:a]aresample=24000,aformat=channel_layouts=mono,volume=-23dB,atrim=0:{OUTRO_SECONDS + 1:.3f},asetpts=PTS-STARTPTS,"
+        f"afade=t=in:d=0.6,adelay={int(round(story_total * 1000))}:all=1,apad=whole_dur={final_total:.3f}[om];"
+        f"[2:a]aresample=24000,aformat=channel_layouts=mono,adelay={outro_ms}:all=1,apad=whole_dur={final_total:.3f}[ov];"
+        f"[sa][ov][om]amix=inputs=3:normalize=0:duration=longest,afade=t=out:st={final_total - 4.5:.3f}:d=4.5,atrim=0:{final_total:.3f}[a]"
+    )
+    sh(
+        f"""ffmpeg -y -v error -loop 1 -framerate 24 -t {OUTRO_SECONDS + OUTRO_XF} -i '{es_png}' -i {story_mp4} -i '{OUTRO_VOICE}' -stream_loop -1 -i '{music}' -filter_complex "{fc2}" -map "[v]" -map "[a]" -t {final_total:.3f} -c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p -r 24 -c:a aac -b:a 160k -ar 24000 -ac 1 -movflags +faststart {out}"""
+    )
+    print(f"end screen: story {story_total:.2f}s + outro {OUTRO_SECONDS:.0f}s = {final_total:.2f}s")
+    return final_total, segs, report
 
 
 def _print_report(label, total, report):
