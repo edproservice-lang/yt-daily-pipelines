@@ -33,6 +33,8 @@ jobs:
       models: read
     env:
       TZ: America/Sao_Paulo
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_TVRECEITAS }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -60,13 +62,16 @@ jobs:
           restore-keys: |
             pip-cache-
 
-      - name: Install PyTorch and Python dependencies
-        run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -r requirements-desfecho.txt
+      - name: Install Python dependencies
+        run: pip install -r requirements-desfecho.txt
+
+      - name: Install torch (CPU fallback)
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+        if: env.KAGGLE_API_TOKEN == ''
 
       - name: Cache RealVisXL model
         uses: actions/cache@v4
+        if: env.KAGGLE_API_TOKEN == ''
         with:
           path: ~/models/realvisxl4l
           key: realvisxl4l-fp16-v1
@@ -77,6 +82,7 @@ jobs:
             python -c "import os; from huggingface_hub import snapshot_download as d; d('SG161222/RealVisXL_V4.0_Lightning', local_dir=os.path.expanduser('~/models/realvisxl4l'), allow_patterns=['model_index.json','scheduler/*','tokenizer/*','tokenizer_2/*','text_encoder/config.json','text_encoder/model.fp16.safetensors','text_encoder_2/config.json','text_encoder_2/model.fp16.safetensors','unet/config.json','unet/diffusion_pytorch_model.fp16.safetensors','vae/config.json','vae/diffusion_pytorch_model.fp16.safetensors'])"
             rm -rf ~/models/realvisxl4l/.cache
           fi
+        if: env.KAGGLE_API_TOKEN == ''
 
       - name: Setup environment and secrets
         run: |
@@ -101,14 +107,16 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
+      - name: Install Kaggle CLI
+        run: pip install -q "kaggle>=2.0"
+
       - name: Build Episode
         run: |
           python desfecho/pipeline/gen_episode.py "$WORK" ${THEME:+"$THEME"}
           python desfecho/pipeline/storyboard.py "$WORK" 50
           python desfecho/pipeline/build_jobs.py "$WORK"
-          MALLOC_ARENA_MAX=2 python desfecho/pipeline/sd_images.py "$WORK/images/jobs.json" > "$WORK/images/sd.log" 2>&1 &
           python desfecho/pipeline/tts.py "$WORK" > "$WORK/tts.log" 2>&1
-          wait
+          python kaggle_sd_runner.py "$WORK/images/jobs.json" "$WORK"
           python desfecho/pipeline/render.py "$WORK" > "$WORK/render.log" 2>&1
           python desfecho/pipeline/finish.py "$WORK"
           python desfecho/pipeline/shorts.py "$WORK" > "$WORK/shorts.log" 2>&1
