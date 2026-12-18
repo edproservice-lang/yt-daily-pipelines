@@ -1,0 +1,72 @@
+{
+  "shorts": {
+    "/workspace/gb18-desfecho/repo/work/desfecho/2026-12-16/shorts/01.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "DipN2yFM9GI",
+      "url": "https://youtu.be/DipN2yFM9GI",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-18T19:30:00Z",
+      "publish_at": "2026-12-18T19:30:00Z",
+      "full_url": "https://youtu.be/vqQT29z7yWU",
+      "link_comment_pending": true
+    },
+    "/workspace/gb18-desfecho/repo/work/desfecho/2026-12-16/shorts/02.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "oQyasNlS54M",
+      "url": "https://youtu.be/oQyasNlS54M",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-18T23:00:00Z",
+      "publish_at": "2026-12-18T23:00:00Z",
+      "full_url": "https://youtu.be/vqQT29z7yWU",
+      "link_comment_pending": true
+    },
+    "/workspace/gb18-desfecho/repo/work/desfecho/2026-12-16/shorts/03.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "a70lCfGY0Eo",
+      "url": "https://youtu.be/a70lCfGY0Eo",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-19T02:30:00Z",
+      "publish_at": "2026-12-19T02:30:00Z",
+      "full_url": "https://youtu.be/vqQT29z7yWU",
+      "link_comment_pending": true
+    },
+    "/workspace/gb18-desfecho/repo/work/desfecho/2026-12-16/shorts/04.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "5CdqK8Mjzpk",
+      "url": "https://youtu.be/5CdqK8Mjzpk",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-19T10:30:00Z",
+      "publish_at": "2026-12-19T10:30:00Z",
+      "full_url": "https://youtu.be/vqQT29z7yWU",
+      "link_comment_pending": true
+    },
+    "/workspace/gb18-desfecho/repo/work/desfecho/2026-12-16/shorts/05.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "Hl0eUNVeSp0",
+      "url": "https://youtu.be/Hl0eUNVeSp0",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-19T14:00:00Z",
+      "publish_at": "2026-12-19T14:00:00Z",
+      "full_url": "https://youtu.be/vqQT29z7yWU",
+      "link_comment_pending": true
+    }
+  },
+  "full": {
+    "containsSyntheticMedia": true,
+    "id": "vqQT29z7yWU",
+    "url": "https://youtu.be/vqQT29z7yWU",
+    "requested": "public",
+    "privacy": "public",
+    "forced_private": false
+  }
+}
