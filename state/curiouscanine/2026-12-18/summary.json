@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-18",
+  "title": "Why Does Your Dog Sniff Everything? (What It Really Means)",
+  "word": "SNIF",
+  "provider": "groq:openai/gpt-oss-120b",
+  "long_duration": 370.17,
+  "shorts_durations": [
+    23.16,
+    22.04,
+    20.86,
+    20.0,
+    21.67
+  ],
+  "music": "The Green Orbs - Sand Castles.mp3",
+  "images_rejected": 33,
+  "images_refilled": 31,
+  "fixes": [
+    "Section 0 word count 151 out of range [115, 130], rewriting..."
+  ]
+}

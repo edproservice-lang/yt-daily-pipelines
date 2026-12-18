@@ -1,0 +1,31 @@
+{
+ "word": "SNIF",
+ "thumb_lines": [
+  "YOUR DOG",
+  "SNIFFS A LOT?"
+ ],
+ "pinned_comment": "What’s the most surprising thing your dog has discovered while sniffing? comment SNIF",
+ "shorts": [
+  {
+   "title": "Why your dog sniffs everything #shorts",
+   "blurb": "Your dog’s nose is a super‑sensor, and it loves the job! 🐾"
+  },
+  {
+   "title": "Your dog sniffing secrets revealed #shorts",
+   "blurb": "Find out why that nose never stops exploring. 👃"
+  },
+  {
+   "title": "Why your dog follows scents on walks #shorts",
+   "blurb": "Every sniff tells a story on the trail. 🌲"
+  },
+  {
+   "title": "Your dog uses smell to stay safe #shorts",
+   "blurb": "Sniffing is their built‑in alarm system. 🚨"
+  },
+  {
+   "title": "Why your dog’s nose helps you train #shorts",
+   "blurb": "Pair scents with treats for faster learning! 🍖"
+  }
+ ],
+ "provider": "groq:openai/gpt-oss-120b"
+}
