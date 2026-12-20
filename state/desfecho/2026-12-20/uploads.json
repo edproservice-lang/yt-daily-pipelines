@@ -1,0 +1,60 @@
+{
+  "shorts": {
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/desfecho/2026-12-20/shorts/01.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "VPbCPqYGIUA",
+      "url": "https://youtu.be/VPbCPqYGIUA",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-20T19:30:00Z",
+      "publish_at": "2026-12-20T19:30:00Z",
+      "full_url": "https://youtu.be/zPNOM5lAsbY",
+      "link_comment_pending": true
+    },
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/desfecho/2026-12-20/shorts/02.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "X5rEmVyQYiA",
+      "url": "https://youtu.be/X5rEmVyQYiA",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-20T23:00:00Z",
+      "publish_at": "2026-12-20T23:00:00Z",
+      "full_url": "https://youtu.be/zPNOM5lAsbY",
+      "link_comment_pending": true
+    },
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/desfecho/2026-12-20/shorts/03.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "lZLK_2k-PV0",
+      "url": "https://youtu.be/lZLK_2k-PV0",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-21T02:30:00Z",
+      "publish_at": "2026-12-21T02:30:00Z",
+      "full_url": "https://youtu.be/zPNOM5lAsbY",
+      "link_comment_pending": true
+    },
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/desfecho/2026-12-20/shorts/04.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "ZA1qEF_Kkao",
+      "url": "https://youtu.be/ZA1qEF_Kkao",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-21T10:30:00Z",
+      "publish_at": "2026-12-21T10:30:00Z",
+      "full_url": "https://youtu.be/zPNOM5lAsbY",
+      "link_comment_pending": true
+    }
+  },
+  "full": {
+    "containsSyntheticMedia": true,
+    "id": "zPNOM5lAsbY",
+    "url": "https://youtu.be/zPNOM5lAsbY",
+    "requested": "public",
+    "privacy": "public",
+    "forced_private": false
+  }
+}
