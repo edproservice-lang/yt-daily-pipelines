@@ -1,0 +1,31 @@
+{
+ "word": "TAIL",
+ "thumb_lines": [
+  "YOUR DOG",
+  "CHASING TAIL?"
+ ],
+ "pinned_comment": "What’s the funniest moment you’ve caught your dog chasing its tail? comment TAIL",
+ "shorts": [
+  {
+   "title": "Why your dog spins its tail #shorts",
+   "blurb": "Watch the surprising reason behind that dizzy spin 🌀"
+  },
+  {
+   "title": "Your dog needs more play #shorts",
+   "blurb": "Boredom can turn into tail‑chasing fun! 🎾"
+  },
+  {
+   "title": "Why your dog seeks attention #shorts",
+   "blurb": "Learn how tail‑chasing grabs your focus 👀"
+  },
+  {
+   "title": "Your dog relieves stress #shorts",
+   "blurb": "Find out why the spin soothes anxious pups 🌿"
+  },
+  {
+   "title": "Why your dog loves the scent #shorts",
+   "blurb": "Tail‑chasing is a sensory adventure for pups 👃"
+  }
+ ],
+ "provider": "groq:openai/gpt-oss-120b"
+}
