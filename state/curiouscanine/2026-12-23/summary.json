@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-23",
+  "title": "Why Does Your Dog Chase Their Tail? (What It Really Means)",
+  "word": "SPIN",
+  "provider": "gemini:gemini-3.5-flash-lite",
+  "long_duration": 359.69,
+  "shorts_durations": [
+    22.0,
+    23.08,
+    21.56,
+    23.92,
+    23.0
+  ],
+  "music": "The Green Orbs - Splashing Around.mp3",
+  "images_rejected": 29,
+  "images_refilled": 24,
+  "fixes": [
+    "Section 1 word count 51 out of range [25, 40], rewriting...",
+    "Enforced standard CTA text for section 1."
+  ]
+}
