@@ -1,0 +1,31 @@
+{
+ "word": "PAW",
+ "thumb_lines": [
+  "WHY DOES",
+  "YOUR DOG PAW?"
+ ],
+ "pinned_comment": "When does your dog do this the most? Tell us below and comment PAW!",
+ "shorts": [
+  {
+   "title": "Why your dog paws at you #shorts",
+   "blurb": "Your dog is asking for your attention in the sweetest way possible! 🐾"
+  },
+  {
+   "title": "Your dog loves touching you #shorts",
+   "blurb": "That gentle paw tap means your companion wants to connect right now. ❤️"
+  },
+  {
+   "title": "Why your dog touches your arm #shorts",
+   "blurb": "Your dog uses a soft touch to share a quiet moment of comfort. ✨"
+  },
+  {
+   "title": "Your dog wants to play #shorts",
+   "blurb": "A quick paw swipe is your dog's favorite way to start a fun game! 🎾"
+  },
+  {
+   "title": "Why your dog taps your leg #shorts",
+   "blurb": "Your dog has learned that this polite gesture brings an instant smile. 🐕"
+  }
+ ],
+ "provider": "gemini:gemini-3.5-flash-lite"
+}
