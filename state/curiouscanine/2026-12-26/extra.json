@@ -1,0 +1,31 @@
+{
+ "word": "SPIN",
+ "thumb_lines": [
+  "YOUR DOG",
+  "SPINS BEFORE?"
+ ],
+ "pinned_comment": "When does your dog spin the most? comment SPIN",
+ "shorts": [
+  {
+   "title": "Why your dog spins before sleep #shorts",
+   "blurb": "A quick look at the bedtime spin 🌀"
+  },
+  {
+   "title": "Your dog circles before lying down #shorts",
+   "blurb": "Discover the secret behind the spin 🐾"
+  },
+  {
+   "title": "Why your dog twirls on the rug #shorts",
+   "blurb": "Find out why they love that little twirl 🌪️"
+  },
+  {
+   "title": "Your dog’s spin explained in 15 seconds #shorts",
+   "blurb": "Fast facts on that cozy circle ⚡"
+  },
+  {
+   "title": "Why your dog circles before rest #shorts",
+   "blurb": "The habit that keeps them comfy 🛏️"
+  }
+ ],
+ "provider": "groq:openai/gpt-oss-120b"
+}
