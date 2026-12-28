@@ -1,12 +1,16 @@
-# Insights Desfecho (2026-12-07; dados 01–07/12)
-Base: 7D 1771 views, 1454 min, dur. média 87s (31,9%), +10/-1 inscritos. Semana anterior (29/11–05/12): 1670 views, 85s, +9/-1.
-- Shorts dominam a entrada: SHORTS 1285 views (73%); RELATED_VIDEO 246 views mas 723 min (melhor watch time → Shorts levam ao vídeo longo).
-- Shorts que funcionam: premissa de injustiça/reviravolta no escritório, título curto e direto ("A faxineira era a dona de tudo", "Demitiu a faxineira na frente de todos"): 540 e 524 views, retenção 67% e 102%.
-- Repetir: faxineira/humilhação pública → revelação de poder, cafés derramados, "mandou arrastar o diretor"; gancho na 1ª frase com o conflito.
-- Shorts com título longo/começo de narração (ex.: "Dentro da sacristia...") têm views lifetime altas, mas sem dado de retenção: preferir títulos curtos com #shorts.
-- Vídeo longo: JxwcIG4Vz9s melhor (268 views, 625 min, 226s, 25%); QZOsf8OqOJ0 141 views, 20,7%. Retenção longa baixa (~20–25%): gancho forte nos 30s iniciais, cortes mais rápidos, revelação adiantada como teaser.
-- Vincular cada Short ao vídeo longo da mesma história (comentário fixado/descrição) para alimentar RELATED_VIDEO.
-- Evitar: vídeos/Shorts sem gancho (vários com <20 views e retenção ~0%).
-- Regras fixas: CTA aos 40–50s, música de fundo, sem esoterismo, sem estatísticas inventadas/claims médicos, longos de 10–18 min.
-Limite dos dados: relatório de Shorts por Analytics indisponível; views de Shorts são lifetime (Data API).
-Log: 2026-12-07 — primeira versão do insights.md.
+# Insights Desfecho (2026-12-28; dados 22–28/12)
+Base 7D: 401 views, 828 min, dur. média 243s (33%), +3/-0 inscritos (canal: 190 subs).
+Base 28D: 9.575 views, 7.771 min, dur. média 99s (38,5%), +64/-2 inscritos.
+- Queda forte vs 15–21/12: 883 → 401 views e 1.466 → 828 min. Quase todo o volume veio de 3 longos.
+- Origens 7D: SUBSCRIBER 230 views / 184 min; RELATED_VIDEO 146 views / 571 min (69% do tempo assistido); SHORTS não aparece — Shorts geraram ~0 views.
+- Cadência com falha de novo: 4 longos na semana (22, 23, 25 e 27/12); faltaram 24 e 26/12. Prioridade nº1: 1 longo por dia sem falhas.
+- Longos fortes: djXQDbhlkjk ("Concessionária", 130v 7D, 276 min, 39,9% ret.) e QupKXBCG1bU (75v, 190 min). pcKkHoEAdWk (15:48) só 24,7% ret. — longo demais; mirar ~11–12 min.
+- PROBLEMA NÃO RESOLVIDO: os Shorts de 22–28/12 saíram de novo com trecho cortado da narração + "…" no título (16 de 20). Todos ficaram entre 0 e 4 views. Corrigidos via API em 28/12.
+- Regra OBRIGATÓRIA para título de Short: NUNCA copiar a narração. Escrever título próprio ≤60 caracteres, com personagem + conflito + virada, terminando em #shorts.
+  Bons: "O gerente ficou paralisado ao descobrir quem ela era #shorts", "Ele julgou a faxineira pelas roupas… e se arrependeu #shorts".
+  Proibido: frases que começam com descrição de cenário ("A chuva torrencial...", "A cidade amanhecia...") ou terminam em "…".
+- Título do longo nunca pode repetir um título já usado (VPrZ03uvqyA saiu igual a FGlDX-fYZZ0; renomeado). Checar duplicidade antes de publicar.
+- Variar cenários: "Diretor Arrogante x Faxineira" já saiu 3 vezes em 10 dias; concessionária/arquiteta/doadora renderam mais. Próximos: hospital, restaurante, aeroporto, escola, banco.
+- Manter vínculo de cada Short ao longo da mesma história (link no topo da descrição + Vídeo relacionado) para alimentar RELATED_VIDEO.
+- Regras fixas: longo 10–18 min (~12 min), voz Sulafat, CTA aos 40–50s, música trocada a cada vídeo, marcação de IA = SIM, sem esoterismo/claims médicos.
+Log: 2026-12-28 — reescrito com dados 22–28/12; 16 títulos de Shorts truncados + 1 longo duplicado corrigidos via API; cadência 4/7 (faltaram 24 e 26/12).
