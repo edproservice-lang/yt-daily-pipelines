@@ -1,0 +1,31 @@
+{
+ "word": "DIG",
+ "thumb_lines": [
+  "WHY DOES",
+  "YOUR DOG DIG?"
+ ],
+ "pinned_comment": "At what time of day does your dog dig the most? comment DIG",
+ "shorts": [
+  {
+   "title": "Why your dog digs in the bed #shorts",
+   "blurb": "Your furry friend is just making a cozy nest! 🐾"
+  },
+  {
+   "title": "Why your dog scratches the blankets #shorts",
+   "blurb": "It is all about finding that perfect temperature! 🌡️"
+  },
+  {
+   "title": "Your dog loves doing this before sleeping #shorts",
+   "blurb": "An ancient instinct passed down through generations! 🐺"
+  },
+  {
+   "title": "Why your dog paws at the couch #shorts",
+   "blurb": "Leaving gentle scent marks for ultimate comfort! ✨"
+  },
+  {
+   "title": "Why your dog acts like this at bedtime #shorts",
+   "blurb": "Shaping the ultimate fluffy sleeping sanctuary! 🛏️"
+  }
+ ],
+ "provider": "gemini:gemini-3.5-flash-lite"
+}

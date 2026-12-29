@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-29",
+  "title": "Why Does Your Dog Dig in the Bed? (What It Really Means)",
+  "word": "DIG",
+  "provider": "gemini:gemini-3.5-flash-lite",
+  "long_duration": 303.47,
+  "shorts_durations": [
+    20.42,
+    20.17,
+    21.21,
+    20.93,
+    18.33
+  ],
+  "music": "Wayne Jones - Mr. Sunny Face.mp3",
+  "images_rejected": 16,
+  "images_refilled": 9,
+  "fixes": [
+    "Section 1 word count 42 out of range [25, 38], rewriting...",
+    "Section 9 word count 49 out of range [55, 70], rewriting...",
+    "Enforced standard CTA text for section 1."
+  ]
+}

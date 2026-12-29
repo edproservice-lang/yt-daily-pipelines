@@ -1,0 +1,106 @@
+{
+ "long": {
+  "file": "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-29/long.mp4",
+  "thumb": "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-29/thumb.jpg",
+  "title": "Why Does Your Dog Dig in the Bed? (What It Really Means)",
+  "description": "Have you ever wondered why does my dog dig in the bed before lying down? This video explores the fascinating reasons behind this cozy canine habit.\n\nComment DIG if your dog does this too!\n\nChapters:\n0:00 The Bedtime Ritual\n0:31 Support the Channel\n0:43 Ancestral Nesting Instincts\n1:17 Regulating Body Temperature\n1:50 Marking Familiar Territory\n2:23 Releasing Extra Energy\n2:54 Seeking Soft Textures\n3:26 Creating Ultimate Comfort\n3:56 Pure Playful Habit\n4:27 Warm Wrap Up\n\n#dogbehavior #dogs #doglovers #dogfacts #curiouscaninefacts\n\nPhoto credits:\nPixabay (Pixabay License): 4109299, TheMilMarZone, 10447082, christels, sweetlouise, NioleNina, Mylene2401, Alexas_Fotos, JACLOU-DL, Printeboek, Couleur, touda80, Angeleses, NadineDoerle, pasja1000, Pezibear, Nyamdorj, ArtisticOperations, hhorakova, congerdesign, RebeccasPictures, erwinbosman, ArtDreams92, IgorShubin, SandeepHanda, TsaiTsai, ddzphoto, Mcability, croisy, Teerasuwat, Spiritze, ievutina, Counselling, Foundry, MolnarSzabolcsErdely, daniellegiberti, Chiemsee2024\nUnsplash (Unsplash License): Alfred Lee, Timothy Gikas, Cristina Glebova, REGINE THOLEN, Allan N, Diana Parkhouse, Yucel M, Jamie Trinh, Alex Saks, Glen Carrie, Scott May, Marii Siia, Rafaëlla Waasdorp, fajar raihan, Oleg Kukharuk, Oliver Engel, Robert Thiemann\nPhoto by JoF (CC BY 2.0) — https://www.flickr.com/photos/43049047@N00/295429759\nPhoto by Topher (CC0) — https://wordpress.org/photos/photo/72561f3fb3/\nPhoto by nenad53 (CC BY 2.0) — https://www.flickr.com/photos/202780880@N02/54545265425",
+  "tags": [
+   "dog behavior",
+   "curious canine facts",
+   "why does your dog",
+   "dog digging",
+   "bed scratching",
+   "canine habits",
+   "dog body language",
+   "pets",
+   "dog psychology",
+   "happy dog",
+   "puppy behavior",
+   "dog facts",
+   "dog care",
+   "sweet dogs",
+   "understanding dogs"
+  ],
+  "duration_s": 303.47,
+  "voice": "en-US-AvaNeural",
+  "visibility": "public",
+  "language": "en",
+  "playlist": "Why Dogs Do That",
+  "music": "Wayne Jones - Mr. Sunny Face.mp3"
+ },
+ "comment_word": "DIG",
+ "pinned_comment": "At what time of day does your dog dig the most? comment DIG",
+ "chapters": [
+  "0:00 The Bedtime Ritual",
+  "0:31 Support the Channel",
+  "0:43 Ancestral Nesting Instincts",
+  "1:17 Regulating Body Temperature",
+  "1:50 Marking Familiar Territory",
+  "2:23 Releasing Extra Energy",
+  "2:54 Seeking Soft Textures",
+  "3:26 Creating Ultimate Comfort",
+  "3:56 Pure Playful Habit",
+  "4:27 Warm Wrap Up"
+ ],
+ "shorts": [
+  {
+   "file": "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-29/short1.mp4",
+   "title": "Why your dog digs in the bed #shorts",
+   "description": "Full video: LONG_URL\n\nYour furry friend is just making a cozy nest! 🐾\n\n#shorts #dogs #dogbehavior #dogfacts",
+   "duration_s": 20.42,
+   "chunks": [
+    4,
+    5
+   ],
+   "related_video": "long",
+   "visibility": "public"
+  },
+  {
+   "file": "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-29/short2.mp4",
+   "title": "Why your dog scratches the blankets #shorts",
+   "description": "Full video: LONG_URL\n\nIt is all about finding that perfect temperature! 🌡️\n\n#shorts #dogs #dogbehavior #dogfacts",
+   "duration_s": 20.17,
+   "chunks": [
+    8,
+    9
+   ],
+   "related_video": "long",
+   "visibility": "public"
+  },
+  {
+   "file": "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-29/short3.mp4",
+   "title": "Your dog loves doing this before sleeping #shorts",
+   "description": "Full video: LONG_URL\n\nAn ancient instinct passed down through generations! 🐺\n\n#shorts #dogs #dogbehavior #dogfacts",
+   "duration_s": 21.21,
+   "chunks": [
+    11,
+    12
+   ],
+   "related_video": "long",
+   "visibility": "public"
+  },
+  {
+   "file": "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-29/short4.mp4",
+   "title": "Why your dog paws at the couch #shorts",
+   "description": "Full video: LONG_URL\n\nLeaving gentle scent marks for ultimate comfort! ✨\n\n#shorts #dogs #dogbehavior #dogfacts",
+   "duration_s": 20.93,
+   "chunks": [
+    14,
+    15
+   ],
+   "related_video": "long",
+   "visibility": "public"
+  },
+  {
+   "file": "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-29/short5.mp4",
+   "title": "Why your dog acts like this at bedtime #shorts",
+   "description": "Full video: LONG_URL\n\nShaping the ultimate fluffy sleeping sanctuary! 🛏️\n\n#shorts #dogs #dogbehavior #dogfacts",
+   "duration_s": 18.33,
+   "chunks": [
+    18
+   ],
+   "related_video": "long",
+   "visibility": "public"
+  }
+ ]
+}
