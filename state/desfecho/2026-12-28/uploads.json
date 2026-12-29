@@ -1,0 +1,72 @@
+{
+  "shorts": {
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/desfecho/2026-12-28/shorts/01.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "akfdLOl-TKs",
+      "url": "https://youtu.be/akfdLOl-TKs",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-29T00:45:06Z",
+      "publish_at": "2026-12-29T00:45:06Z",
+      "full_url": "https://youtu.be/TLjJASih0xk",
+      "link_comment_pending": true
+    },
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/desfecho/2026-12-28/shorts/02.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "hJ1tKdParCI",
+      "url": "https://youtu.be/hJ1tKdParCI",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-29T03:45:06Z",
+      "publish_at": "2026-12-29T03:45:06Z",
+      "full_url": "https://youtu.be/TLjJASih0xk",
+      "link_comment_pending": true
+    },
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/desfecho/2026-12-28/shorts/03.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "r6CUUCBClkY",
+      "url": "https://youtu.be/r6CUUCBClkY",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-29T06:45:06Z",
+      "publish_at": "2026-12-29T06:45:06Z",
+      "full_url": "https://youtu.be/TLjJASih0xk",
+      "link_comment_pending": true
+    },
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/desfecho/2026-12-28/shorts/04.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "NqFjRzA-9TU",
+      "url": "https://youtu.be/NqFjRzA-9TU",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-29T10:30:00Z",
+      "publish_at": "2026-12-29T10:30:00Z",
+      "full_url": "https://youtu.be/TLjJASih0xk",
+      "link_comment_pending": true
+    },
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/desfecho/2026-12-28/shorts/05.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "ouvbrk7BsOs",
+      "url": "https://youtu.be/ouvbrk7BsOs",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-29T14:00:00Z",
+      "publish_at": "2026-12-29T14:00:00Z",
+      "full_url": "https://youtu.be/TLjJASih0xk",
+      "link_comment_pending": true
+    }
+  },
+  "full": {
+    "containsSyntheticMedia": true,
+    "id": "TLjJASih0xk",
+    "url": "https://youtu.be/TLjJASih0xk",
+    "requested": "public",
+    "privacy": "public",
+    "forced_private": false
+  }
+}
