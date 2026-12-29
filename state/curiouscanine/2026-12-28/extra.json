@@ -1,0 +1,31 @@
+{
+ "word": "DIG",
+ "thumb_lines": [
+  "WHY DOES",
+  "YOUR DOG DIG?"
+ ],
+ "pinned_comment": "Does your dog love rearranging the blankets before sleep? Tell us when they do it most, and comment DIG below!",
+ "shorts": [
+  {
+   "title": "Why your dog digs in the bed #shorts",
+   "blurb": "Uncovering the wild secret behind your dog's nightly bed-scratching routine! 🐾"
+  },
+  {
+   "title": "Your dog loves making this cozy nest #shorts",
+   "blurb": "See why your furry friend spends time shaping the blankets before sleeping! 🛏️"
+  },
+  {
+   "title": "Why your dog paws at your mattress #shorts",
+   "blurb": "Discover the ancient instinct hiding in your dog's bedtime paw movements! ✨"
+  },
+  {
+   "title": "Your dog uses paws for this reason #shorts",
+   "blurb": "Find out what those little scent glands are really doing on your sheets! 🐾"
+  },
+  {
+   "title": "Why your dog spins before lying down #shorts",
+   "blurb": "The cute reason your dog circles and scratches the bed every single night! 🌙"
+  }
+ ],
+ "provider": "gemini:gemini-3.5-flash-lite"
+}
