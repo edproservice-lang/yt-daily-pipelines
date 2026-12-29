@@ -23,11 +23,8 @@ TEMPLATES = {
     "desfecho": {
         "long": (13, 0, 0),
         "shorts": [
-            (16, 30, 0),
-            (20, 0, 0),
-            (23, 30, 0),
-            (7, 30, 1),
-            (11, 0, 1),
+            (18, 30, 0),
+            (11, 30, 1),
         ]
     },
     "curiouscanine": {
@@ -98,10 +95,22 @@ def link_comment_text(lang, full_url):
         return f"▶️ Watch the full video here: {full_url}"
     return f"▶️ Assista ao vídeo completo aqui: {full_url}"
 
-def post_link_comment(yt, video_id, text):
+# Automatic link comments are paused for Desfecho Shorts for ten days.
+# They resume automatically on 2027-01-08 at 00:00 BRT.
+DESFECHO_COMMENTS_RESUME = datetime(2027, 1, 8, 0, 0, tzinfo=ZoneInfo("America/Sao_Paulo"))
+
+def desfecho_link_comments_paused(channel, now=None):
+    if not is_desfecho_channel(channel):
+        return False
+    now = now or datetime.now(ZoneInfo("America/Sao_Paulo"))
+    return now < DESFECHO_COMMENTS_RESUME
+
+def post_link_comment(yt, video_id, text, channel=None):
     """Post the channel comment carrying the full-video link on a Short.
     Returns the comment thread id, or None if the API refused (e.g. the
     Short is still private/scheduled); callers then mark it pending."""
+    if channel is not None and desfecho_link_comments_paused(channel):
+        return None
     try:
         res = yt.commentThreads().insert(
             part="snippet",
@@ -120,6 +129,9 @@ def post_pending_link_comments(yt, channel, lang, max_posts=10):
     state/<channel>/<date>/uploads.json files (last 3 date dirs); the
     workflow's 'git add state' commits the updated records."""
     ch = "curiouscanine" if channel == "curiouscanine" else "desfecho"
+    if desfecho_link_comments_paused(ch):
+        print("Desfecho Shorts link comments paused until 2027-01-08 00:00 BRT.", flush=True)
+        return 0
     state_root = Path.cwd() / "state" / ch
     if not state_root.is_dir():
         return 0
@@ -157,7 +169,7 @@ def post_pending_link_comments(yt, channel, lang, max_posts=10):
             except Exception as e:
                 print(f"Warning: could not check {entry['id']} for link comment: {e}", file=sys.stderr)
                 continue
-            thread_id = post_link_comment(yt, entry["id"], link_comment_text(lang, entry.get("full_url") or full_url))
+            thread_id = post_link_comment(yt, entry["id"], link_comment_text(lang, entry.get("full_url") or full_url), channel=ch)
             if thread_id:
                 entry["link_comment"] = {"id": thread_id}
                 entry.pop("link_comment_pending", None)
@@ -196,7 +208,112 @@ def _avoid_quiet_hours(dt, channel):
     return dt
 
 
-def plan_publish_times(channel, now=None, n_shorts=5):
+DESFECHO_SHORTS_RESUME = datetime(2026, 12, 31, 12, 0, tzinfo=ZoneInfo("America/Sao_Paulo"))
+
+def parse_publish_dt(value):
+    if not value:
+        return None
+    try:
+        dt = value if isinstance(value, datetime) else datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (ValueError, TypeError):
+        return None
+    tz = ZoneInfo("America/Sao_Paulo")
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=tz)
+    return dt.astimezone(tz)
+
+def local_desfecho_short_times():
+    """Publication times recorded for previously uploaded Desfecho Shorts."""
+    roots = [Path.cwd() / "state" / "desfecho", Path(__file__).resolve().parents[2] / "state" / "desfecho"]
+    times = []
+    seen = set()
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for f in sorted(root.glob("*/uploads.json"))[-10:]:
+            try:
+                data = json.loads(f.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            for entry in (data.get("shorts") or {}).values():
+                if not isinstance(entry, dict):
+                    continue
+                vid = entry.get("id")
+                if vid and vid in seen:
+                    continue
+                dt = parse_publish_dt(entry.get("publishAt") or entry.get("publish_at"))
+                if dt:
+                    times.append(dt)
+                    if vid:
+                        seen.add(vid)
+    return times
+
+def channel_desfecho_short_times(yt):
+    """Read actual channel schedule, including Shorts uploaded by earlier runs."""
+    ch = yt.channels().list(part="contentDetails", mine=True).execute().get("items", [])
+    if not ch:
+        return []
+    playlist = ch[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    items = yt.playlistItems().list(part="contentDetails", playlistId=playlist, maxResults=50).execute().get("items", [])
+    ids = [x["contentDetails"]["videoId"] for x in items]
+    if not ids:
+        return []
+    videos = yt.videos().list(part="snippet,status,contentDetails", id=",".join(ids)).execute().get("items", [])
+    times = []
+    for v in videos:
+        sn, st = v.get("snippet", {}), v.get("status", {})
+        if "#shorts" not in sn.get("title", "").lower():
+            continue
+        if st.get("publishAt"):
+            dt = parse_publish_dt(st["publishAt"])
+        elif st.get("privacyStatus") == "public":
+            dt = parse_publish_dt(sn.get("publishedAt"))
+        else:
+            dt = None
+        if dt:
+            times.append(dt)
+    return times
+
+def plan_desfecho_shorts(now, occupied=None, count=2, previous=None):
+    """Use only 18:30 and 11:30 BRT slots. A late run goes to the next free slot."""
+    tz = ZoneInfo("America/Sao_Paulo")
+    occupied = [parse_publish_dt(x) for x in (occupied or [])]
+    occupied = [x for x in occupied if x is not None]
+    earliest = max(now + timedelta(days=0, minutes=10), DESFECHO_SHORTS_RESUME)
+    if previous is None:
+        # Normal start: this evening at 18:30. If that slot has passed,
+        # use the next available slot (11:30 the following day).
+        evening = datetime(now.year, now.month, now.day, 18, 30, tzinfo=tz)
+        if evening >= now + timedelta(minutes=10):
+            earliest = max(earliest, evening)
+    else:
+        earliest = max(earliest, previous + timedelta(hours=6))
+
+    result = []
+    day = earliest.date()
+    while len(result) < count:
+        for hour, minute in ((11, 30), (18, 30)):
+            cand = datetime(day.year, day.month, day.day, hour, minute, tzinfo=tz)
+            if _avoid_quiet_hours(cand, "desfecho") != cand:
+                continue
+            if cand < earliest:
+                continue
+            if any(abs(cand - other) < timedelta(hours=6) for other in occupied):
+                continue
+            result.append({
+                "index": len(result) + 1,
+                "template_slot": cand.isoformat(),
+                "publish_dt": cand.isoformat(),
+                "publish_at": cand.isoformat(),
+            })
+            occupied.append(cand)
+            earliest = cand + timedelta(hours=6)
+            if len(result) == count:
+                break
+        day += timedelta(days=1)
+    return result
+
+def plan_publish_times(channel, now=None, n_shorts=5, occupied=None):
     tz = ZoneInfo("America/Sao_Paulo")
     if now is None:
         now = datetime.now(tz)
@@ -232,7 +349,10 @@ def plan_publish_times(channel, now=None, n_shorts=5):
     shorts_plan = []
     prev_dt = None
 
-    for idx, (sh, sm, sd) in enumerate(tpl["shorts"][:n_shorts], 1):
+    if ch == "desfecho":
+        shorts_plan = plan_desfecho_shorts(now, occupied=occupied, count=min(max(n_shorts, 0), 2))
+
+    for idx, (sh, sm, sd) in enumerate([] if ch == "desfecho" else tpl["shorts"][:n_shorts], 1):
         slot_date = d + timedelta(days=sd)
         slot_dt = datetime(slot_date.year, slot_date.month, slot_date.day, sh, sm, tzinfo=tz)
 
@@ -393,6 +513,27 @@ def cmd_video(args):
         if args.full_url:
             description = f"{lead_in.format(url=args.full_url)}\n\n{description}"
             
+    single_publish_at = args.publish_at
+    if args.short and is_desfecho_channel(args.channel):
+        from short_titles import valid_short_title, choose_short_title
+        title = valid_short_title(title) or choose_short_title({}, 1)
+        current_now = datetime.now(ZoneInfo("America/Sao_Paulo"))
+        requested_dt = parse_publish_dt(single_publish_at)
+        if not (args.privacy == "private" and not single_publish_at):
+            try:
+                occupied = channel_desfecho_short_times(yt) + local_desfecho_short_times()
+            except Exception as e:
+                print(f"Warning: could not read channel schedule; using saved state: {e}", file=sys.stderr)
+                occupied = local_desfecho_short_times()
+            valid_requested = (
+                requested_dt is not None
+                and requested_dt >= max(current_now + timedelta(minutes=10), DESFECHO_SHORTS_RESUME)
+                and _avoid_quiet_hours(requested_dt, "desfecho") == requested_dt
+                and all(abs(requested_dt - other) >= timedelta(hours=6) for other in occupied)
+            )
+            if not valid_requested:
+                single_publish_at = plan_desfecho_shorts(current_now, occupied=occupied, count=1)[0]["publish_at"]
+
     result = upload_video(
         yt,
         file=args.file,
@@ -404,13 +545,27 @@ def cmd_video(args):
         thumbnail=args.thumbnail,
         lang=lang,
         contains_synthetic_media=contains_synthetic_media_for(args.channel),
-        publish_at=args.publish_at,
+        publish_at=single_publish_at,
     )
     
     print(json.dumps(result, ensure_ascii=False, indent=2))
     if result.get("forced_private"):
         sys.exit(EXIT_FORCED_PRIVATE)
     sys.exit(EXIT_OK)
+
+def load_episode_for_titles(outdir):
+    try:
+        return json.loads((Path(outdir) / "episode.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+def normalize_desfecho_short(s, idx, fallback_ep):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from short_titles import valid_short_title, choose_short_title
+    result = dict(s)
+    title = valid_short_title(s.get("title"))
+    result["title"] = title or choose_short_title(fallback_ep, idx)
+    return result
 
 def cmd_episode(args):
     schedule = args.schedule if hasattr(args, 'schedule') else True
@@ -454,7 +609,15 @@ def cmd_episode(args):
 
     lead_in = "▶️ Full video below: {url}" if lang.startswith("en") else "▶️ Vídeo completo abaixo / Full video below: {url}"
     
-    plan = plan_publish_times(args.channel) if schedule else None
+    desfecho = is_desfecho_channel(args.channel)
+    if desfecho:
+        shorts_list = shorts_list[:2]
+        shorts_list = [normalize_desfecho_short(s, i, {"title": title}) for i, s in enumerate(shorts_list, 1)]
+        # Keep the two normalized titles distinct.
+        if len(shorts_list) == 2 and shorts_list[0]["title"] == shorts_list[1]["title"]:
+            from short_titles import choose_short_title
+            shorts_list[1]["title"] = choose_short_title(load_episode_for_titles(outdir), 2, exclude=[shorts_list[0]["title"]])
+    plan = plan_publish_times(args.channel, occupied=local_desfecho_short_times()) if schedule and desfecho else (plan_publish_times(args.channel) if schedule else None)
 
     if args.dry_run:
         print(f"[DRY-RUN] Validating files for episode in {outdir}")
@@ -652,6 +815,37 @@ def cmd_episode(args):
             except Exception as e:
                 print(f"Warning: Failed to post pinned comment: {e}", file=sys.stderr)
     
+    desfecho_occupied = []
+    desfecho_previous = None
+    if desfecho:
+        def collect_desfecho_times():
+            try:
+                actual = channel_desfecho_short_times(yt)
+            except Exception as e:
+                print(f"Warning: could not read channel schedule; using saved state: {e}", file=sys.stderr)
+                return local_desfecho_short_times()
+            else:
+                # Current episode may not yet be committed to state.
+                current = []
+                for entry in uploads_data.get("shorts", {}).values():
+                    if isinstance(entry, dict):
+                        dt = parse_publish_dt(entry.get("publishAt") or entry.get("publish_at"))
+                        if dt:
+                            current.append(dt)
+                # Combine to preserve spacing even if an upload is not yet listed.
+                return actual + current + local_desfecho_short_times()
+
+        desfecho_occupied = collect_desfecho_times()
+        pending_count = sum(
+            1 for s in shorts_list
+            if resolve_path(outdir, s.get("file")) and
+            not uploads_data["shorts"].get(str(resolve_path(outdir, s.get("file"))), {}).get("id")
+        )
+        desfecho_pending_plan = plan_desfecho_shorts(
+            datetime.now(ZoneInfo("America/Sao_Paulo")),
+            occupied=desfecho_occupied, count=pending_count
+        )
+
     for idx, s in enumerate(shorts_list, 1):
         s_file = resolve_path(outdir, s.get("file"))
         if not s_file:
@@ -673,6 +867,23 @@ def cmd_episode(args):
         short_publish_at = None
         if plan and idx - 1 < len(plan["shorts"]):
             short_publish_at = plan["shorts"][idx - 1]["publish_at"]
+
+        if desfecho:
+            if not schedule and args.privacy == "private":
+                short_publish_at = None
+            else:
+                current_now = datetime.now(ZoneInfo("America/Sao_Paulo"))
+                planned = desfecho_pending_plan.pop(0) if desfecho_pending_plan else None
+                candidate = parse_publish_dt(planned["publish_at"]) if planned else None
+                too_close = candidate is not None and any(
+                    abs(candidate - other) < timedelta(hours=6) for other in desfecho_occupied
+                )
+                if candidate is None or candidate < current_now + timedelta(minutes=2) or candidate < DESFECHO_SHORTS_RESUME or too_close:
+                    candidate_plan = plan_desfecho_shorts(current_now, occupied=desfecho_occupied, count=1, previous=desfecho_previous)
+                    candidate = parse_publish_dt(candidate_plan[0]["publish_at"])
+                short_publish_at = candidate.isoformat()
+                desfecho_occupied.append(candidate)
+                desfecho_previous = candidate
             
         s_result = upload_video(
             yt,
@@ -688,7 +899,7 @@ def cmd_episode(args):
             publish_at=short_publish_at,
         )
         s_result["full_url"] = full_url
-        thread_id = post_link_comment(yt, s_result["id"], link_comment_text(lang, full_url))
+        thread_id = post_link_comment(yt, s_result["id"], link_comment_text(lang, full_url), channel=args.channel or "desfecho")
         if thread_id:
             s_result["link_comment"] = {"id": thread_id}
         else:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cut 5 vertical YouTube Shorts (9:16, < 60 s) from a finished episode in TWO versions:
+"""Cut 2 vertical YouTube Shorts (9:16, 20-38 s) from a finished episode in TWO versions:
 1. YouTube version ({idx:02d}.mp4): CTA for last ~5s: "Vídeo completo no link abaixo ⬇" plus a red downward arrow.
 2. TikTok version ({idx:02d}_tiktok.mp4): CTA for last ~5s: "Vídeo completo na bio", no red arrow.
 
@@ -7,7 +7,7 @@ Uses the same images, fixed narration, CC0 music and burned pt-BR subtitles.
 Does not upload. On upload, set YouTube's "Related video" / linked video to the full episode.
 
 Usage: shorts.py OUTDIR [--test-one N --test-outdir DIR]
-Writes OUTDIR/shorts/01.mp4 … 05.mp4, 01_tiktok.mp4 ... 05_tiktok.mp4 and OUTDIR/shorts/shorts_meta.json
+Writes OUTDIR/shorts/01.mp4 and 02.mp4, 01_tiktok.mp4 and 02_tiktok.mp4 and OUTDIR/shorts/shorts_meta.json
 Override windows with OUTDIR/shorts_plan.json: [{"start":0.6,"end":46.5,"title":"..."}, ...]
 """
 from __future__ import annotations
@@ -25,14 +25,17 @@ cli_args = parser.parse_args()
 
 OUT = Path(cli_args.outdir).resolve()
 W, H, FPS = 1080, 1920, 30
-MAX_DUR = 59.5
-N_SHORTS = 5
+MIN_DUR = 20.0
+MAX_DUR = 38.0
+N_SHORTS = 2
 WORKERS = int(os.environ.get("SHORTS_WORKERS", "4"))
 MUSIC_DIR = Path("/workspace/ped-grokbot/music")
 MUSIC_LIBRARY = Path("/workspace/music-library/desfecho")
 MUSIC_FALLBACK = MUSIC_DIR / "good-night.mp3"
 sys.path.insert(0, "/workspace/music-library")
 from pick import pick_track  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from short_titles import choose_short_title  # noqa: E402
 SDIR = OUT / "shorts"
 if not cli_args.test_one:
     SDIR.mkdir(exist_ok=True)
@@ -59,81 +62,167 @@ else:
 sched = [[i, a, starts[i + 1] if i + 1 < len(starts) else NAR] for i, a in enumerate(starts)]
 
 HOOK_RE = re.compile(
-    r"humilh|demit|derram|café|incompetente|imprestável|não sabia|herdeira|acionista|"
+    r"humilh|demit|derram|café|incompetente|imprestável|não sabia|herdeir|acionista|"
     r"majoritária|arrast|perdão|justa causa|desprezo|deboch|cruel|na frente|"
-    r"expulsa|cala a boca|congela",
+    r"expuls|cala a boca|cale a boca|cala |congela|herança|testamento|roub|mentir|"
+    r"fora|nunca|vergonha|inútil|ridícul|pobre|atreve|ousa|ameaç|gritou|"
+    r"recus|imped|assin|document|confess|descob|verdade|dono|dona|"
+    r"sai |saia|suma|insulte|xing|riu|debochou|exig|acus",
+    re.I,
+)
+TWIST_RE = re.compile(
+    r"verdade|revel|document|testamento|dono|dona|herdeir|assin|confess|descob|"
+    r"não sabia|sem saber|abriu|entregou|ficou pálid|empalidec|silêncio|congel",
     re.I,
 )
 
 def overlaps_cta(a, b):
     return not (b <= cta_s or a >= cta_e)
 
-def window_for(i0, i1):
-    """Story-sentence slice clipped to < MAX_DUR, ending on a sentence boundary."""
+def window_for(i0, i1=None):
+    """Start on the chosen sentence; end on a sentence boundary when possible."""
     a = story[i0]["start"]
-    end_i = i1
-    while end_i > i0 and story[end_i]["end"] - a > MAX_DUR:
-        end_i -= 1
+    last = len(story) - 1 if i1 is None else min(i1, len(story) - 1)
+    options = []
+    for j in range(i0, last + 1):
+        b = story[j]["end"]
+        if b - a > MAX_DUR:
+            break
+        if overlaps_cta(a, b):
+            break
+        if b - a >= MIN_DUR:
+            options.append((abs((b - a) - 32), j))
+    if not options:
+        return None
+    _, end_i = min(options)
     b = story[end_i]["end"]
-    if overlaps_cta(a, b):
-        return None
-    if b - a < 20:
-        return None
-    return {"start": round(a, 3), "end": round(b, 3), "i0": i0, "i1": end_i, "text": " ".join(s["text"] for s in story[i0:end_i + 1])}
+    return {"start": round(a, 3), "end": round(b, 3), "i0": i0, "i1": end_i,
+            "text": " ".join(s["text"] for s in story[i0:end_i + 1])}
+
+def _norm(s):
+    return re.sub(r"[^\w]+", " ", str(s or "").lower()).strip()
+
+def _free(w, used):
+    return w is not None and not any(not (w["end"] <= a or w["start"] >= b) for a, b in used)
+
+def _score(i, second=False):
+    s = story[i]
+    text = s["text"]
+    score = len(HOOK_RE.findall(text)) * 3
+    if "!" in text or "?" in text:
+        score += 3
+    if re.match(r"""^[\s"“—-]*(enquanto isso|em vez disso|e |mas |então |depois|além disso|por isso|assim|nesse momento|naquele momento)""", text, re.I):
+        score -= 3
+    if re.search(r"^[^.!?]{0,100}\b(amanhecia|amanheceu|cobria|era o templo|cidade|manhã|tarde|noite)\b", text, re.I) and score < 3:
+        score -= 3
+    # Favor a compact opening line that gets straight to the conflict.
+    if len(text.split()) > 30:
+        score -= 2
+    if second and TWIST_RE.search(text):
+        score += 3
+    if second:
+        score += 2 if s["start"] > NAR * 0.5 else -3
+    else:
+        score += 1 if s["start"] < NAR * 0.6 else -1
+    return score
 
 def auto_hooks():
+    specs = ep.get("shorts")
+    if not isinstance(specs, list):
+        specs = []
     hooks = []
-    i1 = max(i for i, s in enumerate(story) if s["end"] <= cta_s - 1) if any(s["end"] <= cta_s - 1 for s in story) else 3
-    hooks.append(window_for(0, i1))
-    scored = []
-    for i, s in enumerate(story):
-        if s["end"] <= (hooks[0]["end"] if hooks[0] else 0) + 5:
-            continue
-        score = len(HOOK_RE.findall(s["text"])) * 3 + (2 if re.search(r"[!?]|\.\.\.", s["text"]) else 0)
-        if s["start"] > NAR * 0.35:
-            score += 1
-        if score:
-            scored.append((score, i))
-    scored.sort(reverse=True)
-    used = [(hooks[0]["start"], hooks[0]["end"])] if hooks[0] else []
-    for _, i in scored:
-        if len(hooks) >= N_SHORTS:
-            break
-        i0 = max(0, i - 1)
-        i1 = i0
-        while i1 + 1 < len(story) and story[i1 + 1]["end"] - story[i0]["start"] <= MAX_DUR:
-            i1 += 1
-        w = window_for(i0, i1)
-        if not w:
-            continue
-        if any(not (w["end"] <= a or w["start"] >= b) for a, b in used):
-            continue
-        hooks.append(w)
-        used.append((w["start"], w["end"]))
-    hooks = [h for h in hooks if h]
-    hooks.sort(key=lambda h: h["start"])
-    return hooks[:N_SHORTS]
+    used = []
+    for idx in range(N_SHORTS):
+        spec = specs[idx] if idx < len(specs) and isinstance(specs[idx], dict) else {}
+        chosen = None
+        wanted = _norm(spec.get("hook"))
+        generated = False
+        if wanted:
+            matches = [i for i, s in enumerate(story) if _norm(s["text"]) == wanted]
+            if not matches and len(wanted) >= 15:
+                matches = [i for i, s in enumerate(story)
+                           if wanted in _norm(s["text"]) or
+                           (len(_norm(s["text"])) >= 20 and _norm(s["text"]) in wanted)]
+            for i in matches:
+                # The second Short should follow the first one in the story.
+                if hooks and i <= hooks[-1]["i1"]:
+                    continue
+                w = window_for(i)
+                if _free(w, used):
+                    chosen = w
+                    generated = True
+                    break
+        if chosen is None:
+            candidates = []
+            for i, s in enumerate(story):
+                w = window_for(i)
+                if not _free(w, used):
+                    continue
+                after = not hooks or s["start"] >= hooks[-1]["end"]
+                score = _score(i, second=idx > 0)
+                if score <= 0:
+                    continue
+                # Leave room for a later clip when choosing the first Short.
+                if idx == 0 and NAR - w["end"] < 60:
+                    continue
+                candidates.append((after, score, -i, w))
+            if candidates:
+                candidates.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+                chosen = candidates[0][3]
+        if chosen is None:
+            # Fallback for an unusual script: still start at a sentence boundary.
+            for allow_cut in (False, True):
+                for i, s in enumerate(story):
+                    w = window_for(i)
+                    if w is None and allow_cut:
+                        w = _cut_window(i)
+                    if _free(w, used) and (not hooks or w["start"] >= hooks[-1]["end"]):
+                        chosen = w
+                        break
+                if chosen is not None:
+                    break
+        if chosen is None:
+            raise RuntimeError(f"Could not find a 20-38 s window for Short {idx + 1}")
+        chosen["title"] = choose_short_title(
+            ep, idx + 1, chosen["text"],
+            preferred=spec.get("title") if generated else None,
+            exclude=[h.get("title") for h in hooks],
+        )
+        hooks.append(chosen)
+        used.append((chosen["start"], chosen["end"]))
+    return hooks
 
-def title_for(text, idx):
-    t = re.sub(r"\s+", " ", text).strip()
-    m = re.search(r"(Você está demitid[ao][^.!]{0,40}|Você é completamente incompetente[^.!]{0,20}|Cale a boca[^.!]{0,40}|Era a senhora [^,]{3,40}|A sua carreira aqui realmente acabou[^.!]{0,20})", t)
-    if m:
-        raw = m.group(1).rstrip(".,;:")
-    else:
-        raw = t.split(".")[0]
-        if len(raw) > 70:
-            raw = raw[:67].rsplit(" ", 1)[0] + "…"
-    raw = raw[0].upper() + raw[1:] if raw else f"O desfecho {idx}"
-    if "#shorts" not in raw.lower():
-        raw = raw + " #shorts"
-    return raw[:100]
+def _cut_window(i):
+    a = story[i]["start"]
+    end = min(a + 35.0, NAR)
+    if a < cta_s < end:
+        end = cta_s
+    if cta_s <= a < cta_e:
+        return None
+    if end - a < MIN_DUR or overlaps_cta(a, end):
+        return None
+    return {"start": round(a, 3), "end": round(end, 3), "i0": i, "i1": i,
+            "text": " ".join(s["text"] for s in story[i:] if s["start"] < end)}
 
 plan_path = OUT / "shorts_plan.json"
 if plan_path.exists():
     plan = json.loads(plan_path.read_text())
     hooks = []
     for p in plan[:N_SHORTS]:
-        hooks.append({"start": float(p["start"]), "end": min(float(p["end"]), float(p["start"]) + MAX_DUR), "title": p.get("title"), "text": p.get("text", "")})
+        start_t = float(p["start"])
+        end_t = float(p["end"])
+        if end_t - start_t > MAX_DUR:
+            ends = [x["end"] for x in story if MIN_DUR <= x["end"] - start_t <= MAX_DUR and x["end"] <= end_t]
+            end_t = ends[-1] if ends else start_t + MAX_DUR
+        if end_t - start_t < MIN_DUR:
+            raise ValueError("Short override must be between 20 and 38 seconds")
+        text = p.get("text") or " ".join(
+            x["text"] for x in story if x["start"] < end_t and x["end"] > start_t
+        )
+        hooks.append({"start": start_t, "end": end_t,
+                      "title": choose_short_title(ep, len(hooks)+1, text, preferred=p.get("title"),
+                                                  exclude=[h["title"] for h in hooks]),
+                      "text": text})
     log(f"using shorts_plan.json ({len(hooks)} windows)")
 else:
     hooks = auto_hooks()
@@ -275,7 +364,8 @@ def render_visual(h, dest: Path, idx: int):
     dur = h["end"] - h["start"]
     n0 = 0
     n1 = int(round(dur * FPS))
-    if dest.exists() and dest.stat().st_size > 1000 and dest.with_suffix(".ok").exists():
+    cache_key = f"{h['start']:.3f}:{h['end']:.3f}"
+    if dest.exists() and dest.stat().st_size > 1000 and dest.with_suffix(".ok").exists() and dest.with_suffix(".ok").read_text() == cache_key:
         return dest
     p = subprocess.Popen(
         ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
@@ -288,7 +378,7 @@ def render_visual(h, dest: Path, idx: int):
     p.stdin.close(); rc = p.wait()
     if rc != 0:
         raise RuntimeError(f"ffmpeg visual short {idx} failed")
-    dest.with_suffix(".ok").write_text("ok")
+    dest.with_suffix(".ok").write_text(cache_key)
     return dest
 
 def cta_overlay_png(kind: str, dest: Path):
@@ -414,11 +504,7 @@ if __name__ == "__main__":
         log(f"short {idx} music {music.name}")
         outp_yt = mux(h, vis, idx, "youtube", music=music)
         outp_tt = mux(h, vis, idx, "tiktok", music=music)
-        title = h.get("title") or title_for(h.get("text") or " ".join(
-            s["text"] for s in tm["sentences"] if s["start"] < h["end"] and s["end"] > h["start"] and s["kind"] == "story"
-        ), idx)
-        if "#shorts" not in title.lower():
-            title = title.rstrip() + " #shorts"
+        title = choose_short_title(ep, idx, h.get("text", ""), preferred=h.get("title"))
         dur = h["end"] - h["start"]
         desc = (
             f"{title}\n\nEsta história é uma obra de ficção.\n"

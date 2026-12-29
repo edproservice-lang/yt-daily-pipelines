@@ -6,10 +6,78 @@ from pathlib import Path
 KEY = Path("/home/box/.secrets/gemini_clave_vision_key_alt").read_text().strip()
 MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
-theme = sys.argv[2] if len(sys.argv) > 2 else (
- "invente você um tema novo dentro do gênero: alguém arrogante e poderoso humilha em público uma pessoa simples e trabalhadora; "
- "a pessoa humilhada tem uma identidade/posição escondida que é revelada no final, com justiça e dignidade. "
- "NÃO use hotel nem gerente de hotel (já usamos). Escolha outro cenário (ex.: concessionária de carros, joalheria, banco, restaurante fino, companhia aérea, hospital particular, loja de grife, construtora).")
+THEMES = [
+    ("heranca", "Herança e família interesseira: filhos adultos, irmãos ou cunhados desprezam um parente simples ou idoso; na leitura do testamento, descobre-se quem realmente cuidou da família."),
+    ("hospital", "Hospital ou clínica particular: um médico ou recepcionista arrogante maltrata um paciente adulto ou uma enfermeira novata, que se revela auditora, cirurgiã-chefe ou pessoa responsável por financiar aquela ala."),
+    ("familia", "Sogra ou família rica contra genro ou nora trabalhador(a): durante um jantar de família, a pessoa considerada pobre é humilhada; depois se descobre que ela é dona da empresa que sustenta o negócio daquela família."),
+    ("negocio", "Banco, cartório ou imobiliária: um cliente simples, com roupa de trabalho, é tratado com desprezo ou mandado embora; ele estava ali para comprar um imóvel à vista ou realizar uma negociação importante."),
+    ("servico", "Restaurante fino, companhia aérea ou hotel de luxo: um cliente ou passageiro é tratado com desprezo; ele era um inspetor, chef renomado ou investidor. Não use gerente de hotel."),
+    ("rural", "Fazenda, oficina ou construtora: um caseiro, mecânico ou mestre de obras é demitido com desprezo; ele era o único que conhecia um defeito ou contrato importante, ou era o verdadeiro sócio."),
+    ("trabalho", "Alguém arrogante e poderoso humilha em público uma pessoa simples e trabalhadora, como uma faxineira; a pessoa humilhada tem uma identidade ou posição escondida que é revelada no final, com justiça e dignidade. Não use hotel nem gerente de hotel."),
+]
+
+from datetime import datetime, date
+from zoneinfo import ZoneInfo
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from short_titles import choose_short_title
+
+def episode_date(out):
+    for value in (out.resolve().name, os.environ.get("DATE", "")):
+        try:
+            return date.fromisoformat(value)
+        except (ValueError, TypeError):
+            pass
+    return datetime.now(ZoneInfo("America/Sao_Paulo")).date()
+
+def select_theme(day, state_root=None):
+    if state_root is None:
+        titles = os.environ.get("DESFECHO_TITLES_FILE")
+        if titles:
+            state_root = Path(titles).resolve().parent
+        else:
+            state_root = Path(__file__).resolve().parents[2] / "state" / "desfecho"
+    previous = []
+    root = Path(state_root)
+    if root.is_dir():
+        for f in root.glob("*/episode.json"):
+            try:
+                d = date.fromisoformat(f.parent.name)
+                if d >= day:
+                    continue
+                data = json.loads(f.read_text(encoding="utf-8"))
+                # Episodes before rotation used the original workplace theme.
+                previous.append((d, data.get("theme_id") or "trabalho"))
+            except (ValueError, OSError, AttributeError):
+                continue
+    idx = day.toordinal() % len(THEMES)
+    if previous:
+        prev_day, prev_theme = max(previous)
+        ids = [t[0] for t in THEMES]
+        if prev_theme in ids:
+            idx = (ids.index(prev_theme) + 1) % len(THEMES)
+    return THEMES[idx]
+
+def finalize_episode(data):
+    data["theme_id"] = theme_id
+    data["theme"] = theme
+    raw = data.get("shorts")
+    if not isinstance(raw, list):
+        raw = []
+    result = []
+    for idx in range(2):
+        item = raw[idx] if idx < len(raw) and isinstance(raw[idx], dict) else {}
+        title = choose_short_title(data, idx + 1, preferred=item.get("title"),
+                                   exclude=[x["title"] for x in result])
+        hook = item.get("hook")
+        result.append({"title": title, "hook": hook.strip() if isinstance(hook, str) else ""})
+    data["shorts"] = result
+    return data
+
+if len(sys.argv) > 2 and sys.argv[2].strip():
+    theme_id = "personalizado"
+    theme = sys.argv[2]
+else:
+    theme_id, theme = select_theme(episode_date(out))
 
 titles_file = os.environ.get("DESFECHO_TITLES_FILE")
 titles_extra = ""
@@ -26,8 +94,8 @@ Regras editoriais obrigatórias:
 - Sem insinuação sexual, sem romance explícito, sem adultério
 - Sem crianças como gancho, vítima, virada ou personagem; todos os personagens são adultos
 - Sem conteúdo esotérico, místico, horóscopo, espiritismo ou ocultismo
-- Título limpo, só português, sem typo, gancho forte no estilo "Milionário Humilhou uma Mulher Simples... Sem Imaginar Quem Ela Era!"
-- Tom dramático e emocional, humilhação pública, virada e justiça no final
+- Título limpo, só português, sem typo, com gancho forte adequado ao tema escolhido
+- Tom dramático e emocional, injustiça ou conflito, virada e justiça no final. Siga o tema escolhido e não repita a história da faxineira, a menos que o tema seja esse.
 - Narração em terceira pessoa, fluida, para ler em voz alta. Sem rubricas, colchetes ou nomes de locutor.
 
 Tema: {theme}{titles_extra}
@@ -40,7 +108,13 @@ Tema: {theme}{titles_extra}
 "thumbnail_text": DUAS linhas curtas em CAIXA ALTA separadas por |
 "thumbnail_shot": cena em INGLÊS para a capa: close-up dramático da confrontação, rostos expressivos, espaço escuro embaixo para texto.
 
-Saída: APENAS JSON válido com as chaves: title, description, tags (até 15), thumbnail_text, thumbnail_shot, cta_word, characters, scenes, script.'''
+"shorts": lista de EXATAMENTE 2 objetos {{"title": "...", "hook": "..."}}, na ordem da história.
+- O primeiro Short começa no momento do conflito; o segundo começa no início da reviravolta e termina antes de revelar o desfecho.
+- "hook": copie EXATAMENTE uma frase completa do script, sem alterar nenhuma palavra. A frase deve começar diretamente no conflito ou na suspeita, sem descrição de cenário e sem depender da frase anterior. Escolha os dois ganchos depois das primeiras 120 palavras do script, para não interromper os Shorts com o pedido de inscrição.
+- Cada Short terá de 20 a 38 segundos (aproximadamente 55 a 85 palavras seguidas a partir de "hook"). Os dois trechos não podem se sobrepor.
+- "title": título próprio em português, curto, com no MÁXIMO 45 caracteres, sem hashtags, sem reticências e sem copiar a narração. Mostre personagem e conflito ou virada. Os dois títulos devem ser diferentes. Exemplo: "O médico humilhou a nova paciente".
+
+Saída: APENAS JSON válido com as chaves: title, description, tags (até 15), thumbnail_text, thumbnail_shot, cta_word, characters, scenes, script, shorts.'''
 
 MIN_WORDS = 1580
 
@@ -93,6 +167,7 @@ for model in MODELS:
             assert len(data["scenes"]) >= 30, "few scenes"
             data = ensure_min_words(data, model)
             data["model"] = model
+            data = finalize_episode(data)
             (out/"episode.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
             print(f"OK model={model} title={data['title']!r} words={len(data['script'].split())} scenes={len(data['scenes'])} cta={data['cta_word']}")
             sys.exit(0)
@@ -116,6 +191,7 @@ try:
     assert len(data["scenes"]) >= 30, "few scenes"
     data = ensure_min_words(data, prov)
     data["model"] = f"fallback-{prov}"
+    data = finalize_episode(data)
     (out/"episode.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"OK fallback-provider={prov} title={data['title']!r} words={len(data['script'].split())} scenes={len(data['scenes'])} cta={data['cta_word']}")
     sys.exit(0)
