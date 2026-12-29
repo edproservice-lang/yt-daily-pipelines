@@ -17,6 +17,10 @@ on:
         description: "Theme (optional)"
         type: string
         required: false
+      force:
+        description: "Force run even if already uploaded for this date"
+        type: boolean
+        default: false
 
 concurrency:
   group: desfecho
@@ -38,55 +42,15 @@ jobs:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+      FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && 'true' || 'false' }}
       THEME: ${{ inputs.theme }}
-      RENDER_WORKERS: "12"
+      RENDER_WORKERS: "4"
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: "pip"
-          cache-dependency-path: requirements-desfecho.txt
-
-      - name: Cache pip packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: pip-cache-${{ runner.os }}-${{ hashFiles('requirements-desfecho.txt') }}
-          restore-keys: |
-            pip-cache-
-
-      - name: Install PyTorch and Python dependencies
-        run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -r requirements-desfecho.txt
-
-      - name: Cache RealVisXL model
-        uses: actions/cache@v4
-        with:
-          path: ~/models/realvisxl4l
-          key: realvisxl4l-fp16-v1
-
-      - name: Download RealVisXL model if missing
-        run: |
-          if [ ! -f ~/models/realvisxl4l/model_index.json ]; then
-            python -c "import os; from huggingface_hub import snapshot_download as d; d('SG161222/RealVisXL_V4.0_Lightning', local_dir=os.path.expanduser('~/models/realvisxl4l'), allow_patterns=['model_index.json','scheduler/*','tokenizer/*','tokenizer_2/*','text_encoder/config.json','text_encoder/model.fp16.safetensors','text_encoder_2/config.json','text_encoder_2/model.fp16.safetensors','unet/config.json','unet/diffusion_pytorch_model.fp16.safetensors','vae/config.json','vae/diffusion_pytorch_model.fp16.safetensors'])"
-            rm -rf ~/models/realvisxl4l/.cache
-          fi
-
-      - name: Setup environment and secrets
-        run: |
-          bash setup/setup_env.sh desfecho
-        env:
-          YT_TOKEN_DESFECHO: ${{ secrets.YT_TOKEN_DESFECHO }}
-          GEMINI_API_KEY_TVRECEITAS: ${{ secrets.GEMINI_API_KEY_TVRECEITAS }}
-          MUSIC_KEY: ${{ secrets.MUSIC_KEY }}
-
-      - name: Set Date and Workdir
+      - name: Set Date and Check Duplicate
         run: |
           DATE="${{ inputs.date }}"
           if [ -z "$DATE" ]; then
@@ -95,39 +59,107 @@ jobs:
           echo "DATE=$DATE" >> $GITHUB_ENV
           WORK="$GITHUB_WORKSPACE/work/desfecho/$DATE"
           echo "WORK=$WORK" >> $GITHUB_ENV
+          if [ "$DRY" != "true" ] && [ "$FORCE" != "true" ] && [ -f "state/desfecho/$DATE/uploads.json" ]; then
+            HAS_LONG="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print((d.get("full") or {}).get("id") or "")' "state/desfecho/$DATE/uploads.json" 2>/dev/null || true)"
+            if [ -n "$HAS_LONG" ]; then
+              echo "Already uploaded Desfecho for $DATE (video_id=$HAS_LONG); skipping to prevent duplicate."
+              echo "ALREADY_UPLOADED=true" >> $GITHUB_ENV
+              exit 0
+            fi
+          fi
+          echo "ALREADY_UPLOADED=false" >> $GITHUB_ENV
+
+      - name: Set up Python 3.12
+        if: env.ALREADY_UPLOADED != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements-desfecho.txt
+
+      - name: Cache pip packages
+        if: env.ALREADY_UPLOADED != 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-cache-${{ runner.os }}-${{ hashFiles('requirements-desfecho.txt') }}
+          restore-keys: |
+            pip-cache-
+
+      - name: Install PyTorch and Python dependencies
+        if: env.ALREADY_UPLOADED != 'true'
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-desfecho.txt
+
+      - name: Cache RealVisXL model
+        if: env.ALREADY_UPLOADED != 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/models/realvisxl4l
+          key: realvisxl4l-fp16-v1
+
+      - name: Download RealVisXL model if missing
+        if: env.ALREADY_UPLOADED != 'true'
+        run: |
+          if [ ! -f ~/models/realvisxl4l/model_index.json ]; then
+            python -c "import os; from huggingface_hub import snapshot_download as d; d('SG161222/RealVisXL_V4.0_Lightning', local_dir=os.path.expanduser('~/models/realvisxl4l'), allow_patterns=['model_index.json','scheduler/*','tokenizer/*','tokenizer_2/*','text_encoder/config.json','text_encoder/model.fp16.safetensors','text_encoder_2/config.json','text_encoder_2/model.fp16.safetensors','unet/config.json','unet/diffusion_pytorch_model.fp16.safetensors','vae/config.json','vae/diffusion_pytorch_model.fp16.safetensors'])"
+            rm -rf ~/models/realvisxl4l/.cache
+          fi
+
+      - name: Setup environment and secrets
+        if: env.ALREADY_UPLOADED != 'true'
+        run: |
+          bash setup/setup_env.sh desfecho
+        env:
+          YT_TOKEN_DESFECHO: ${{ secrets.YT_TOKEN_DESFECHO }}
+          GEMINI_API_KEY_TVRECEITAS: ${{ secrets.GEMINI_API_KEY_TVRECEITAS }}
+          MUSIC_KEY: ${{ secrets.MUSIC_KEY }}
 
       - name: Install ffmpeg/ffprobe
+        if: env.ALREADY_UPLOADED != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
       - name: Build Episode
+        if: env.ALREADY_UPLOADED != 'true'
         run: |
-          python desfecho/pipeline/gen_episode.py "$WORK" ${THEME:+"$THEME"}
-          python desfecho/pipeline/storyboard.py "$WORK" 50
+          echo "[$(date +%H:%M:%S)] Step 1: gen_episode"
+          DESFECHO_TITLES_FILE="$GITHUB_WORKSPACE/state/desfecho/titles.txt" python desfecho/pipeline/gen_episode.py "$WORK" ${THEME:+"$THEME"}
+          echo "[$(date +%H:%M:%S)] Step 2: storyboard (42 scenes) + build_jobs"
+          python desfecho/pipeline/storyboard.py "$WORK" 42
           python desfecho/pipeline/build_jobs.py "$WORK"
+          echo "[$(date +%H:%M:%S)] Step 3: sd_images (bg) + tts"
           MALLOC_ARENA_MAX=2 python desfecho/pipeline/sd_images.py "$WORK/images/jobs.json" > "$WORK/images/sd.log" 2>&1 &
+          SD_PID=$!
           python desfecho/pipeline/tts.py "$WORK" > "$WORK/tts.log" 2>&1
-          wait
+          echo "[$(date +%H:%M:%S)] tts done; waiting for sd_images (pid=$SD_PID)"
+          wait "$SD_PID"
+          echo "[$(date +%H:%M:%S)] sd_images done"
+          tail -n 3 "$WORK/images/sd.log" || true
+          echo "[$(date +%H:%M:%S)] Step 4: render (workers=$RENDER_WORKERS)"
           python desfecho/pipeline/render.py "$WORK" > "$WORK/render.log" 2>&1
+          echo "[$(date +%H:%M:%S)] Step 5: finish + shorts"
           python desfecho/pipeline/finish.py "$WORK"
           python desfecho/pipeline/shorts.py "$WORK" > "$WORK/shorts.log" 2>&1
-          echo "Build done: meta.json=$WORK/meta.json video=$WORK/video.mp4"
+          echo "[$(date +%H:%M:%S)] Build done: meta.json=$WORK/meta.json video=$WORK/video.mp4"
           test -f "$WORK/meta.json" && echo "meta.json OK" || (echo "FAIL: meta.json missing" && exit 1)
 
-      - name: Print logs on failure
-        if: failure()
+      - name: Print logs on failure or timeout
+        if: failure() || cancelled()
         run: |
           echo "=== tts.log ==="
-          cat "$WORK/tts.log" 2>/dev/null || echo "tts.log not found"
+          tail -n 80 "$WORK/tts.log" 2>/dev/null || echo "tts.log not found"
           echo "=== images/sd.log ==="
-          cat "$WORK/images/sd.log" 2>/dev/null || echo "images/sd.log not found"
+          tail -n 80 "$WORK/images/sd.log" 2>/dev/null || echo "sd.log not found"
           echo "=== render.log ==="
-          cat "$WORK/render.log" 2>/dev/null || echo "render.log not found"
+          tail -n 80 "$WORK/render.log" 2>/dev/null || echo "render.log not found"
           echo "=== shorts.log ==="
-          cat "$WORK/shorts.log" 2>/dev/null || echo "shorts.log not found"
+          tail -n 80 "$WORK/shorts.log" 2>/dev/null || echo "shorts.log not found"
 
       - name: Upload Episode
+        if: env.ALREADY_UPLOADED != 'true'
         run: |
           if [ "$DRY" = "true" ]; then
             python desfecho/pipeline/yt_upload.py episode "$WORK" --channel desfecho --privacy public --dry-run --schedule-shorts-only
@@ -139,7 +171,7 @@ jobs:
           fi
 
       - name: Save State and Push
-        if: always() && env.DRY == 'false'
+        if: always() && env.DRY == 'false' && env.ALREADY_UPLOADED != 'true'
         run: |
           mkdir -p state/desfecho/$DATE
           for f in meta.json uploads.json episode.json; do
@@ -162,7 +194,7 @@ jobs:
           done
 
       - name: Upload Artifacts
-        if: always()
+        if: always() && env.ALREADY_UPLOADED != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: desfecho-${{ env.DATE }}

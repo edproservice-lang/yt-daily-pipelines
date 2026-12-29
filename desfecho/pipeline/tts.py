@@ -87,14 +87,14 @@ def gemini_tts(text, dest):
 
     for model in MODELS:
         use_style = True
-        for att in range(5):
+        for att in range(3):
             try:
                 req = urllib.request.Request(
                     f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                     data=json.dumps(body(use_style)).encode(),
                     headers={"Content-Type": "application/json", "x-goog-api-key": KEY},
                 )
-                d = json.load(urllib.request.urlopen(req, timeout=600))
+                d = json.load(urllib.request.urlopen(req, timeout=120))
                 p = d["candidates"][0]["content"]["parts"][0]["inlineData"]
                 write_audio(base64.b64decode(p["data"]), dest)
                 return model, True
@@ -223,7 +223,7 @@ for i, ch in enumerate(chunks):
     label = f"chunk {i+1}/{len(chunks)} {ch['kind']}"
     text = " ".join(ch["sents"])
     if not (dest.exists() and dest.stat().st_size > 20000):
-        m, success = None if use_edge else gemini_tts(text, dest)
+        m, success = (None, True) if use_edge else gemini_tts(text, dest)
         if not success:
             log_err(f"Gemini TTS failed for chunk {i+1}, switching ALL chunks to edge-tts for a consistent voice")
             use_edge = True

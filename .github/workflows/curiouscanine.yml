@@ -17,6 +17,10 @@ on:
         description: "Topic (optional)"
         type: string
         required: false
+      force:
+        description: "Force run even if already uploaded for this date"
+        type: boolean
+        default: false
 
 concurrency:
   group: curiouscanine
@@ -38,13 +42,34 @@ jobs:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+      FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && 'true' || 'false' }}
       TOPIC: ${{ inputs.topic }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set Date and Check Duplicate
+        run: |
+          DATE="${{ inputs.date }}"
+          if [ -z "$DATE" ]; then
+            DATE="$(date +%F)"
+          fi
+          echo "DATE=$DATE" >> $GITHUB_ENV
+          WORK="$GITHUB_WORKSPACE/work/curiouscanine/$DATE"
+          echo "WORK=$WORK" >> $GITHUB_ENV
+          if [ "$DRY" != "true" ] && [ "$FORCE" != "true" ] && [ -f "state/curiouscanine/$DATE/uploads.json" ]; then
+            HAS_LONG="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print((d.get("full") or {}).get("id") or "")' "state/curiouscanine/$DATE/uploads.json" 2>/dev/null || true)"
+            if [ -n "$HAS_LONG" ]; then
+              echo "Already uploaded Curious Canine for $DATE (video_id=$HAS_LONG); skipping to prevent duplicate."
+              echo "ALREADY_UPLOADED=true" >> $GITHUB_ENV
+              exit 0
+            fi
+          fi
+          echo "ALREADY_UPLOADED=false" >> $GITHUB_ENV
+
       - name: Set up Python 3.12
+        if: env.ALREADY_UPLOADED != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -52,21 +77,25 @@ jobs:
           cache-dependency-path: requirements-cc.txt
 
       - name: Install system dependencies
+        if: env.ALREADY_UPLOADED != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-dejavu-core
 
       - name: Install Python dependencies
+        if: env.ALREADY_UPLOADED != 'true'
         run: |
           pip install -r requirements-cc.txt
 
       - name: Cache Hugging Face / Whisper models
+        if: env.ALREADY_UPLOADED != 'true'
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
           key: whisper-small-v1
 
       - name: Setup environment and secrets
+        if: env.ALREADY_UPLOADED != 'true'
         run: |
           bash setup/setup_env.sh curiouscanine
         env:
@@ -76,17 +105,8 @@ jobs:
           UNSPLASH_KEY_FILE: ${{ secrets.UNSPLASH_KEY_FILE }}
           MUSIC_KEY: ${{ secrets.MUSIC_KEY }}
 
-      - name: Set Date and Workdir
-        run: |
-          DATE="${{ inputs.date }}"
-          if [ -z "$DATE" ]; then
-            DATE="$(date +%F)"
-          fi
-          echo "DATE=$DATE" >> $GITHUB_ENV
-          WORK="$GITHUB_WORKSPACE/work/curiouscanine/$DATE"
-          echo "WORK=$WORK" >> $GITHUB_ENV
-
       - name: Run Curious Canine Pipeline
+        if: env.ALREADY_UPLOADED != 'true'
         run: |
           STATEFLAG=""; [ "$DRY" = "true" ] && STATEFLAG="--dry-state"
           if [ -n "${TOPIC:-}" ]; then
@@ -96,6 +116,7 @@ jobs:
           fi
 
       - name: Upload Episode
+        if: env.ALREADY_UPLOADED != 'true'
         run: |
           if [ "$DRY" = "true" ]; then
             python desfecho/pipeline/yt_upload.py episode "$WORK" --channel curiouscanine --dry-run --schedule-shorts-only
@@ -104,10 +125,11 @@ jobs:
             if [ "${exit_code:-0}" -ne 0 ] && [ "${exit_code:-0}" -ne 3 ]; then
               exit "$exit_code"
             fi
+            python curiouscanine/post_comment.py "$WORK" || true
           fi
 
       - name: Save State and Push
-        if: always() && env.DRY == 'false'
+        if: always() && env.DRY == 'false' && env.ALREADY_UPLOADED != 'true'
         run: |
           mkdir -p state/curiouscanine/$DATE
           for f in meta.json uploads.json summary.json script.json extra.json; do
@@ -124,7 +146,7 @@ jobs:
           done
 
       - name: Upload Artifacts
-        if: always()
+        if: always() && env.ALREADY_UPLOADED != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: curiouscanine-${{ env.DATE }}

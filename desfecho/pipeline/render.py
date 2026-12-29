@@ -119,7 +119,7 @@ def work(args):
     k, n0, n1 = args; dest = R/f"part{k:02d}.mp4"
     if dest.exists() and dest.stat().st_size > 1000 and (R/f"part{k:02d}.ok").exists(): return str(dest)
     p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                          "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", str(dest)], stdin=subprocess.PIPE)
+                          "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-threads", "2", "-pix_fmt", "yuv420p", str(dest)], stdin=subprocess.PIPE)
     for n in range(n0, n1): p.stdin.write(frame(n).tobytes())
     p.stdin.close(); p.wait(); (R/f"part{k:02d}.ok").write_text("ok"); return str(dest)
 def ass_time(s): return f"{int(s//3600)}:{int(s%3600//60):02d}:{s%60:05.2f}"

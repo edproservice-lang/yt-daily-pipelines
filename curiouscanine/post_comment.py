@@ -112,8 +112,8 @@ def main():
     args = parser.parse_args()
 
     state_dir = Path(args.state_dir)
-    if not state_dir.exists():
-        log("State dir not found. Nothing to do.")
+    if not state_dir.exists() and not state_dir.parent.exists():
+        log("State dir and parent not found. Nothing to do.")
         sys.exit(0)
 
     token_path = os.path.expanduser("~/.secrets/curiouscanine-youtube-token.json")
@@ -127,13 +127,16 @@ def main():
             creds.refresh(Request())
         youtube = build("youtube", "v3", credentials=creds)
 
-        # Given date dir first, then the two previous ones (late Shorts).
-        dirs = [state_dir]
+        # Given date dir first (if present), then the most recent sibling date dirs (late Shorts).
+        dirs = [state_dir] if state_dir.exists() else []
         siblings = sorted(
             [d for d in state_dir.parent.iterdir() if d.is_dir() and d != state_dir],
             reverse=True,
-        )[:2]
+        )[:(2 if dirs else 3)]
         dirs.extend(siblings)
+        if not dirs:
+            log("No state dirs found to process.")
+            sys.exit(0)
         for d in dirs:
             process_state_dir(youtube, d)
     except Exception as e:

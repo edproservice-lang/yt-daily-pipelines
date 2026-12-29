@@ -21,6 +21,20 @@ UNSPLASH_APP = "curious_canine_facts"
 UNSPLASH_REQ_BUDGET = 25
 MIN_BYTES = 20000
 FALLBACK_QUERY = "dog"
+FALLBACK_QUERIES = [
+    "dog",
+    "happy dog",
+    "dog portrait",
+    "cute dog",
+    "dog outdoors",
+    "puppy",
+    "dog walking",
+    "golden retriever",
+    "dog park",
+    "dog at home",
+    "friendly dog",
+    "dog sleeping",
+]
 
 
 def _read_file(path):
@@ -429,52 +443,87 @@ def write_credits(manifest, path=CREDITS_PATH):
     return text
 
 
-def fetch_sections(sections, dest="img", dry_run=False):
+def refill_section_candidates(query, used_keys, sources=None, extra_queries=None):
+    """Yield fresh candidate photo dicts across all available sources and fallback queries."""
+    if sources is None:
+        sources = available_sources()
+    seen = set(used_keys)
+    queries = []
+    for q in ([query] + list(extra_queries or []) + FALLBACK_QUERIES):
+        q = (q or "").strip()
+        if q and q.lower() not in {x.lower() for x in queries}:
+            queries.append(q)
+
+    # Round 1: specific query across all sources (deeper pages for pixabay/openverse)
+    # Round 2+: broad dog fallback queries (skip unsplash after first fallback to save demo quota)
+    for qi, q in enumerate(queries):
+        for src, key in sources:
+            if src == "unsplash" and qi > 1:
+                continue
+            pages = 5 if src == "pixabay" else (4 if src == "openverse" else (3 if src == "pexels" else 1))
+            fn = SEARCHERS[src]
+            items = fn(q, key, seen, pages=pages)
+            for item in items:
+                k = item.get("key")
+                if not k or k in seen:
+                    continue
+                seen.add(k)
+                yield item
+
+
+def fetch_sections(sections, dest="img", dry_run=False, needs=None):
     sources = available_sources()
     names = [s[0] for s in sources]
     keys = {s[0]: s[1] for s in sources}
     used = load_used()
     in_run = set()
-    cache = {}  # (source, query) -> candidate list (copies)
+    cache = {}  # (source, query) -> candidate list
     planned = []
     manifest = {}
     downloaded = 0
 
-    def pool_for(src, query):
+    def pool_for(src, query, pages=None):
         ck = (src, query)
         if ck not in cache:
             if dry_run:
                 cache[ck] = []
             else:
                 fn = SEARCHERS[src]
-                cache[ck] = fn(query, keys.get(src), used | in_run, pages=1)
-        # return a shallow copy of remaining candidates so pops don't leak across sections badly;
-        # we keep a mutable list per (src, query) and pop from it.
+                if pages is None:
+                    pages = 3 if src == "pixabay" else (3 if src == "openverse" else (2 if src == "pexels" else 1))
+                cache[ck] = fn(query, keys.get(src), used | in_run, pages=pages)
         return cache[ck]
 
     for i, sec in enumerate(sections):
         query = (sec.get("query") or FALLBACK_QUERY).strip() or FALLBACK_QUERY
-        need = needed_images_for_text(sec.get("text") or "")
+        if needs is not None and i < len(needs) and needs[i]:
+            need = max(2, int(needs[i]))
+        else:
+            need = needed_images_for_text(sec.get("text") or "")
         if dry_run:
             srcs = [names[(i + k) % len(names)] for k in range(need)] if names else []
             planned.append((i, query, need, srcs, [f"{s}:dry" for s in srcs]))
             continue
+        # Pick extra candidates so download failures don't leave a section short.
+        pick_target = need + 3
         pools = {src: pool_for(src, query) for src in names}
-        picked = rotate_pick(pools, names, need, start=i, used=in_run | used)
-        if len(picked) < need:
-            # fallback query, still rotating, without extra Unsplash pages
-            for src in names:
-                if src == "unsplash":
-                    continue  # keep Unsplash call volume low
-                extra = pool_for(src, FALLBACK_QUERY)
-                pools[src] = extra
-            more = rotate_pick(pools, names, need - len(picked), start=i + len(picked), used=in_run | used)
-            picked.extend(more)
-        planned.append((i, query, need, [p["source"] for p in picked], [p["key"] for p in picked]))
-        if dry_run:
-            for p in picked:
-                in_run.add(p["key"])
-            continue
+        picked = rotate_pick(pools, names, pick_target, start=i, used=in_run | used)
+        if len(picked) < pick_target:
+            # Rotate through broad dog fallback queries, keeping Unsplash call volume low.
+            fb_names = [s for s in names if s != "unsplash"] or names
+            for fb_q in FALLBACK_QUERIES:
+                if len(picked) >= pick_target:
+                    break
+                fb_pools = {src: pool_for(src, fb_q) for src in fb_names}
+                more = rotate_pick(
+                    fb_pools,
+                    fb_names,
+                    pick_target - len(picked),
+                    start=i + len(picked),
+                    used=in_run | used | {p["key"] for p in picked},
+                )
+                picked.extend(more)
+        planned.append((i, query, need, [p["source"] for p in picked[:need]], [p["key"] for p in picked[:need]]))
         got = 0
         for item in picked:
             fname = f"s{i:02d}_{got}.jpg"
@@ -490,25 +539,19 @@ def fetch_sections(sections, dest="img", dry_run=False):
                 downloaded += 1
             if got >= need:
                 break
-        planned[-1] = (i, query, need, [manifest[f"s{i:02d}_{m}.jpg"]["source"] for m in range(got)],
-                       [manifest[f"s{i:02d}_{m}.jpg"]["key"] for m in range(got)])
+        planned[-1] = (
+            i,
+            query,
+            need,
+            [manifest[f"s{i:02d}_{m}.jpg"]["source"] for m in range(got)],
+            [manifest[f"s{i:02d}_{m}.jpg"]["key"] for m in range(got)],
+        )
 
     if not dry_run:
-        os.makedirs(os.path.dirname(MANIFEST_PATH) or "img", exist_ok=True)
-        # if dest is not img/, write a local manifest too
-        man_path = os.path.join(dest, "manifest.json") if dest != "img" else MANIFEST_PATH
-        cred_path = os.path.join(dest, "credits.txt") if dest != "img" else CREDITS_PATH
-        os.makedirs(os.path.dirname(man_path) or ".", exist_ok=True)
-        json.dump(manifest, open(man_path, "w"), indent=1)
-        write_credits(manifest, cred_path)
-    return {
-        "sources": names,
-        "planned": planned,
-        "downloaded": downloaded,
-        "manifest": manifest,
-        "unsplash_reqs": _unsplash_reqs,
-    }
-
+        os.makedirs(dest, exist_ok=True)
+        open(MANIFEST_PATH, "w").write(json.dumps(manifest, indent=1))
+        write_credits(manifest)
+    return {"sources": names, "planned": planned, "downloaded": downloaded, "manifest": manifest}
 
 def _print_plan(result):
     print("sources available:", ", ".join(result["sources"]))

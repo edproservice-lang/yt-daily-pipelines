@@ -66,12 +66,12 @@ Insights / testing themes to prefer: {insights_text}
 Title pattern: "Why Does Your Dog <behaviour>? (What It Really Means)"
 
 Rules:
-- Total spoken narration 850 to 900 words (about 5 minutes). Friendly, warm, curious tone, speaking directly to the viewer about "your dog".
+- Total spoken narration 730 to 790 words (about 4.5 to 5 minutes, strictly under 5:30). Friendly, warm, curious tone, speaking directly to the viewer about "your dog".
 - Only well-established, accurate, cautious facts about dog behavior. No numbers or statistics at all, no study names, no medical or veterinary claims, no diagnoses, no warnings or downsides, nothing esoteric or spiritual, no other channels.
-- Section 1 (hook, 115 to 130 words, count carefully): open IN A LIVED SCENE with the viewer's own dog. Then one sentence saying what this video explains, then immediately the first accurate fact, then a tease that the usual explanation is incomplete.
-- Section 2 (call to action, 25 to 40 words, nothing else in it): one short natural line asking viewers to like, share, comment, subscribe to the channel and tap the bell, and to comment a single uppercase word (letters only, e.g. BARK or SLEEP) if their dog does this too. This uppercase word must appear exactly once in this section.
-- Sections 3 to 9: the reasons and tips, each 100 to 125 words, each self-contained, none of them mentioning liking, subscribing, commenting or the uppercase word. Each opens with a short punchy sentence about "your dog".
-- Final section (70 to 90 words): warm wrap-up; ask viewers to tell in the comments when their dog does this the most, and remind them once more to comment the uppercase word (exactly once here).
+- Section 1 (hook, 95 to 110 words, count carefully): open IN A LIVED SCENE with the viewer's own dog. Then one sentence saying what this video explains, then immediately the first accurate fact, then a tease that the usual explanation is incomplete.
+- Section 2 (call to action, 25 to 38 words, nothing else in it): one short natural line asking viewers to like, share, comment, subscribe to the channel and tap the bell, and to comment a single uppercase word (letters only, e.g. BARK or SLEEP) if their dog does this too. This uppercase word must appear exactly once in this section.
+- Sections 3 to 9: the reasons and tips, each 75 to 92 words, each self-contained, none of them mentioning liking, subscribing, commenting or the uppercase word. Each opens with a short punchy sentence about "your dog".
+- Final section (55 to 70 words): warm wrap-up; ask viewers to tell in the comments when their dog does this the most, and remind them once more to comment the uppercase word (exactly once here).
 - Narration must be plain spoken prose only: no headings, no stage directions, no brackets, no emojis, no lists, no "[music]", no "Section" words.
 Return ONLY valid JSON with keys:
 - "title": string
@@ -121,8 +121,8 @@ Return ONLY valid JSON with keys:
             sec["text"] = " ".join(txt.split())
 
         # Word counts check & rewrite if needed
-        # ranges: idx0 115-130, idx1 25-40, idx2-8 100-125, idx9 70-90
-        ranges = [(115, 130), (25, 40)] + [(100, 125)] * 7 + [(70, 90)]
+        # ranges: idx0 95-110, idx1 25-38, idx2-8 75-92, idx9 55-70 (target ~750 words -> ~4:50 total with outro, <= 5:30)
+        ranges = [(95, 110), (25, 38)] + [(75, 92)] * 7 + [(55, 70)]
         for idx, (min_w, max_w) in enumerate(ranges):
             words_in_sec = parsed["sections"][idx]["text"].split()
             cnt = len(words_in_sec)
@@ -139,6 +139,33 @@ Return ONLY valid JSON with keys:
                             parsed["sections"][idx]["text"] = new_txt
                 except Exception as e:
                     log(f"Section {idx} rewrite failed: {e}")
+
+        # Total word-count cap guard (keep long video strictly <= 5:30 including 20s outro)
+        total_w = sum(len(s["text"].split()) for s in parsed["sections"])
+        if total_w > 810:
+            fixes.append(f"Total word count {total_w} > 810, trimming longest body sections...")
+            body_order = sorted(range(2, 9), key=lambda k: len(parsed["sections"][k]["text"].split()), reverse=True)
+            for idx in body_order:
+                if total_w <= 790:
+                    break
+                cur_cnt = len(parsed["sections"][idx]["text"].split())
+                if cur_cnt <= 78:
+                    continue
+                trim_prompt = (
+                    f"Shorten ONLY this section narration text to 70-78 words while keeping its main insight and warm tone. "
+                    f"Plain spoken prose about \"your dog\", no numbers/statistics/study names/medical claims/headings/emojis.\n"
+                    f"Original text: {parsed['sections'][idx]['text']}\n"
+                    f"Return ONLY JSON: {{\"text\": \"shortened text\"}}"
+                )
+                try:
+                    rew_res, _ = generate_json(trim_prompt, max_tokens=2000, temperature=0.6)
+                    if isinstance(rew_res, dict) and "text" in rew_res:
+                        new_txt = " ".join(str(rew_res["text"]).split())
+                        if len(new_txt.split()) < cur_cnt:
+                            parsed["sections"][idx]["text"] = new_txt
+                            total_w = sum(len(s["text"].split()) for s in parsed["sections"])
+                except Exception as e:
+                    log(f"Section {idx} total-cap trim failed: {e}")
 
         # Section 1 (CTA) enforcement
         cta_text = parsed["sections"][1]["text"]
@@ -247,11 +274,42 @@ Return ONLY valid JSON with keys:
     manifest_path = Path("img/manifest.json")
     script_data = json.loads(script_path.read_text())
     
+    def _exact_section_needs():
+        """Compute exact image_count needed per section from actual TTS audio durations (matches render.py)."""
+        chunks_data = json.loads(Path("chunks.json").read_text())
+        secof = chunks_data["secof"]
+        gap = 0.25
+        starts = []
+        t = 0.0
+        for i in range(len(secof)):
+            cmd = ['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f'audio/c{i:02d}.mp3']
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            d = float(r.stdout.strip() or 0.0)
+            starts.append(t)
+            t += d + gap
+        total_audio = t
+        # Match render.py section_windows(list(range(len(secof))), total_audio)
+        secs_win = []
+        for idx_c, sid in enumerate(secof):
+            if not secs_win or secs_win[-1][0] != sid:
+                secs_win.append([sid, starts[idx_c], None])
+        for k in range(len(secs_win)):
+            secs_win[k][2] = secs_win[k + 1][1] if k + 1 < len(secs_win) else total_audio
+        needs = [media.needed_images_for_text(s.get("text") or "") for s in script_data["sections"]]
+        for sid, a, b in secs_win:
+            if 0 <= sid < len(needs):
+                needs[sid] = media.image_count(max(0.1, b - a))
+        log(f"Actual TTS narration duration: {total_audio:.1f}s (+ ~20s outro = {total_audio + 20:.1f}s); exact section image needs: {needs}")
+        return needs
+
     if not vision_done_path.exists() or not manifest_path.exists():
         log("Step 3: Fetching images and running vision checks...")
-        res = imgs.fetch_sections(script_data["sections"])
+        exact_needs = _exact_section_needs()
+        # Fetch +1 spare per section so a single vision rejection doesn't create a deficit
+        fetch_needs = [n + 1 for n in exact_needs]
+        res = imgs.fetch_sections(script_data["sections"], needs=fetch_needs)
         manifest = res.get("manifest", {})
-        
+
         rejected_dir = Path("img_rejected")
         rejected_dir.mkdir(exist_ok=True)
         rejected_keys_path = rejected_dir / "rejected_keys.txt"
@@ -262,60 +320,82 @@ Return ONLY valid JSON with keys:
         images_rejected_count = 0
         images_refilled_count = 0
 
-        pixabay_key = imgs.load_plain_key("~/.secrets/pixabay_api_key")
-        used_keys = media.load_used() | {r.get("key") for r in manifest.values()} | rejected_keys
+        sources = imgs.available_sources()
+        source_keys = {s[0]: s[1] for s in sources}
+        used_keys = media.load_used() | {r.get("key") for r in manifest.values() if isinstance(r, dict) and r.get("key")} | rejected_keys
 
         # Vision check initial manifest
-        to_replace = []
         for fname, rec in list(manifest.items()):
             fpath = workdir / "img" / fname
             if fpath.exists():
-                ok, reason = check_image(str(fpath), script_data["title"], script_data["sections"][int(fname[1:3])]["query"], require="a real photograph of a dog (a person may also appear)")
+                si = int(fname[1:3])
+                ok, reason = check_image(
+                    str(fpath),
+                    script_data["title"],
+                    script_data["sections"][si]["query"],
+                    require="a real photograph of a dog (a person may also appear)",
+                )
                 if not ok:
                     log(f"Image {fname} rejected: {reason}")
                     images_rejected_count += 1
-                    rejected_keys.add(rec["key"])
+                    if rec.get("key"):
+                        rejected_keys.add(rec["key"])
+                        used_keys.add(rec["key"])
                     dest_rej = rejected_dir / fname
                     if fpath.exists():
                         fpath.rename(dest_rej)
                     del manifest[fname]
-                    to_replace.append((int(fname[1:3]), rec))
 
-        rejected_keys_path.write_text("\n".join(rejected_keys))
+        # Ensure EVERY section meets its exact audio-duration image requirement (not just rejected ones)
+        for si, sec in enumerate(script_data["sections"]):
+            existing_files = [
+                f for f in manifest.keys()
+                if f.startswith(f"s{si:02d}_") and (workdir / "img" / f).exists()
+            ]
+            deficit = max(0, exact_needs[si] - len(existing_files))
+            if deficit <= 0:
+                continue
+            log(f"Section {si:02d} has {len(existing_files)}/{exact_needs[si]} approved images -> refilling {deficit}...")
+            q = (sec.get("query") or "dog").strip()
+            for item in imgs.refill_section_candidates(q, used_keys, sources=sources, extra_queries=["happy dog at home"]):
+                if deficit <= 0:
+                    break
+                key = item.get("key")
+                if not key or key in used_keys:
+                    continue
+                used_keys.add(key)
+                existing_ks = [
+                    int(f.split('_')[1].split('.')[0])
+                    for f in manifest.keys()
+                    if f.startswith(f"s{si:02d}_")
+                ]
+                k = max(existing_ks) + 1 if existing_ks else 0
+                fname = f"s{si:02d}_{k}.jpg"
+                fpath = workdir / "img" / fname
+                url = imgs.resolve_download_url(item, source_keys)
+                if not imgs.download(url, str(fpath)):
+                    fpath.unlink(missing_ok=True)
+                    continue
+                ok, reason = check_image(
+                    str(fpath),
+                    script_data["title"],
+                    q,
+                    require="a real photograph of a dog (a person may also appear)",
+                )
+                if ok:
+                    new_rec = {kk: vv for kk, vv in item.items() if kk not in {"url", "download_location", "_unsplash_key"}}
+                    new_rec["credit"] = imgs._credit_line(new_rec)
+                    manifest[fname] = new_rec
+                    images_refilled_count += 1
+                    deficit -= 1
+                else:
+                    log(f"Refill candidate {key} for s{si:02d} rejected: {reason}")
+                    rejected_keys.add(key)
+                    fpath.unlink(missing_ok=True)
+            if deficit > 0:
+                log(f"WARNING: Section {si:02d} still short by {deficit} image(s) after exhaustive multi-source refill.")
 
-        # Refill rounds (up to 2 rounds)
-        for round_idx in range(2):
-            if not to_replace:
-                break
-            next_to_replace = []
-            for si, old_rec in to_replace:
-                sec = script_data["sections"][si]
-                query = "happy dog at home" if round_idx == 1 else sec["query"]
-                items = imgs.search_pixabay(query, pixabay_key, used_keys, pages=2)
-                success = False
-                for item in items:
-                    if item["key"] in used_keys:
-                        continue
-                    # find next k for s{si:02d}_{k}.jpg
-                    existing_ks = [int(f.split('_')[1].split('.')[0]) for f in manifest.keys() if f.startswith(f"s{si:02d}_")]
-                    k = max(existing_ks) + 1 if existing_ks else 0
-                    fname = f"s{si:02d}_{k}.jpg"
-                    fpath = workdir / "img" / fname
-                    if imgs.download(item["url"], str(fpath)):
-                        ok, reason = check_image(str(fpath), script_data["title"], query, require="a real photograph of a dog (a person may also appear)")
-                        if ok:
-                            new_rec = {kk: vv for kk, vv in item.items() if kk not in {"url", "download_location", "_unsplash_key"}}
-                            new_rec["credit"] = imgs._credit_line(new_rec)
-                            manifest[fname] = new_rec
-                            used_keys.add(item["key"])
-                            images_refilled_count += 1
-                            success = True
-                            break
-                        else:
-                            fpath.unlink(missing_ok=True)
-                if not success:
-                    next_to_replace.append((si, old_rec))
-            to_replace = next_to_replace
+        rejected_keys_path.write_text("\n".join(sorted(k for k in rejected_keys if k)))
 
         # Finalize manifest records (drop url if any, ensure credit)
         for fname, rec in manifest.items():
@@ -327,7 +407,8 @@ Return ONLY valid JSON with keys:
         manifest_path.write_text(json.dumps(manifest, indent=1))
         imgs.write_credits(manifest)
         vision_done_path.touch()
-        log(f"Step 3 complete. Rejected: {images_rejected_count}, Refilled: {images_refilled_count}.")
+        counts = [len([f for f in manifest if f.startswith(f"s{i:02d}_")]) for i in range(len(script_data["sections"]))]
+        log(f"Step 3 complete. Approved per section: {counts} (needed: {exact_needs}). Rejected: {images_rejected_count}, Refilled: {images_refilled_count}.")
     else:
         log("Step 3 skipped (vision_done exists).")
 

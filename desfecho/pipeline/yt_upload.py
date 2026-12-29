@@ -182,6 +182,20 @@ def ensure_shorts(text, is_title=True):
         text = text.strip() + " #shorts"
     return text
 
+def _avoid_quiet_hours(dt, channel):
+    """Push any overnight candidate out of quiet hours (America/Sao_Paulo).
+    - desfecho (pt-BR): no Shorts between 00:00 and 07:29 BRT -> bump to 07:30 BRT.
+    - curiouscanine (en-US): no Shorts between 01:00 and 08:29 BRT -> bump to 08:30 BRT.
+    """
+    if channel == "curiouscanine":
+        if (1 <= dt.hour < 8) or (dt.hour == 8 and dt.minute < 30):
+            return dt.replace(hour=8, minute=30, second=0, microsecond=0)
+    else:
+        if dt.hour < 7 or (dt.hour == 7 and dt.minute < 30):
+            return dt.replace(hour=7, minute=30, second=0, microsecond=0)
+    return dt
+
+
 def plan_publish_times(channel, now=None, n_shorts=5):
     tz = ZoneInfo("America/Sao_Paulo")
     if now is None:
@@ -226,7 +240,7 @@ def plan_publish_times(channel, now=None, n_shorts=5):
         if prev_dt is not None:
             min_dt = max(min_dt, prev_dt + timedelta(hours=3))
 
-        cand = max(slot_dt, min_dt)
+        cand = _avoid_quiet_hours(max(slot_dt, min_dt), ch)
 
         long_actual_dt = long_slot if long_scheduled else now
         if abs(cand - long_actual_dt) < timedelta(minutes=15):
@@ -235,6 +249,7 @@ def plan_publish_times(channel, now=None, n_shorts=5):
             else:
                 cand = min(cand, long_actual_dt - timedelta(minutes=15))
                 cand = max(cand, min_dt)
+            cand = _avoid_quiet_hours(cand, ch)
 
         shorts_plan.append({
             "index": idx,

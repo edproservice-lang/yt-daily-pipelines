@@ -32,7 +32,7 @@ Regras editoriais obrigatórias:
 
 Tema: {theme}{titles_extra}
 
-"script": entre 1400 e 1700 palavras (cerca de 10 a 11 minutos narrados). Não encurte.
+"script": OBRIGATORIAMENTE entre 1700 e 2100 palavras (cerca de 11 a 14 minutos narrados; mínimo absoluto 1600 palavras). Desenvolva bem os diálogos, tensões, detalhes da humilhação e a virada final. NÃO encurte.
 "cta_word": UMA palavra curta e marcante da história (objeto ou símbolo que aparece no texto, ex.: "anel", "guarda-chuva"), que o público vai comentar.
 "description": ~1400 caracteres: sinopse sem spoiler total, a linha "Esta história é uma obra de ficção.", uma pergunta para os comentários, e CTA de like e inscrição no canal O Desfecho Inesperado.
 "characters": lista de 2 a 4 personagens adultos principais, cada um {{"id":"A","name":"nome","look":"descrição VISUAL fixa em INGLÊS, curta (máx 15 palavras): etnia brasileira, idade, cabelo, rosto, roupa exata e cor"}}. A roupa deve ser a mesma na história inteira (salvo virada explicitamente descrita).
@@ -41,6 +41,41 @@ Tema: {theme}{titles_extra}
 "thumbnail_shot": cena em INGLÊS para a capa: close-up dramático da confrontação, rostos expressivos, espaço escuro embaixo para texto.
 
 Saída: APENAS JSON válido com as chaves: title, description, tags (até 15), thumbnail_text, thumbnail_shot, cta_word, characters, scenes, script.'''
+
+MIN_WORDS = 1580
+
+def ensure_min_words(data, model_used):
+    """If the generated script is too short (< 1580 words, risking < 10 min), expand it once via Gemini."""
+    words = len(data["script"].split())
+    if words >= MIN_WORDS:
+        return data
+    print(f"Script too short ({words} words < {MIN_WORDS}), expanding to 1750-2050 words...", flush=True)
+    exp_prompt = (
+        f"Expanda a narração abaixo para ter ENTRE 1750 e 2050 palavras em português do Brasil (atualmente tem {words} palavras).\n"
+        f"Mantenha EXATAMENTE os mesmos personagens, nomes, cenário, enredo, reviravolta final e a palavra-chave '{data['cta_word']}' presente no texto.\n"
+        f"Aprofunde os diálogos, as reações emocionais, os detalhes das cenas e a tensão dramática, em terceira pessoa fluida para narração em voz alta.\n"
+        f"Regras obrigatórias: sem rubricas/colchetes, sem crianças, sem insinuação sexual/adultério, sem conteúdo esotérico.\n"
+        f"Retorne APENAS JSON válido: {{\"script\": \"texto expandido completo\"}}\n\n"
+        f"ROTEIRO ATUAL:\n{data['script']}"
+    )
+    exp_body = {"contents":[{"parts":[{"text":exp_prompt}]}],"generationConfig":{"responseMimeType":"application/json","temperature":0.85,"maxOutputTokens":16000}}
+    for m in MODELS:
+        try:
+            req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
+                data=json.dumps(exp_body).encode(), headers={"Content-Type":"application/json","x-goog-api-key":KEY})
+            d = json.load(urllib.request.urlopen(req, timeout=240))
+            txt = "".join(p.get("text","") for p in d["candidates"][0]["content"]["parts"]).strip()
+            txt = txt[txt.find("{"): txt.rfind("}")+1]
+            parsed = json.loads(txt)
+            new_script = (parsed.get("script") or "").strip()
+            if len(new_script.split()) > words:
+                data["script"] = new_script
+                print(f"Expanded script via {m}: {words} -> {len(new_script.split())} words", flush=True)
+                return data
+        except Exception as e:
+            print(f"Expand attempt {m} failed: {e}", flush=True)
+    return data
+
 body = {"contents":[{"parts":[{"text":PROMPT}]}],"generationConfig":{"responseMimeType":"application/json","temperature":0.95,"maxOutputTokens":16000}}
 last = None
 for model in MODELS:
@@ -56,6 +91,7 @@ for model in MODELS:
             for k in ("title","description","tags","script","characters","scenes","cta_word"):
                 assert k in data, k
             assert len(data["scenes"]) >= 30, "few scenes"
+            data = ensure_min_words(data, model)
             data["model"] = model
             (out/"episode.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
             print(f"OK model={model} title={data['title']!r} words={len(data['script'].split())} scenes={len(data['scenes'])} cta={data['cta_word']}")
@@ -78,6 +114,7 @@ try:
     for k in ("title","description","tags","script","characters","scenes","cta_word"):
         assert k in data, k
     assert len(data["scenes"]) >= 30, "few scenes"
+    data = ensure_min_words(data, prov)
     data["model"] = f"fallback-{prov}"
     (out/"episode.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"OK fallback-provider={prov} title={data['title']!r} words={len(data['script'].split())} scenes={len(data['scenes'])} cta={data['cta_word']}")
