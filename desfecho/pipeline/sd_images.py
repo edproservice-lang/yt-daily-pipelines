@@ -40,7 +40,6 @@ pipe.text_encoder_2 = None
 gc.collect()
 # VAE loaded straight to fp32 from fp16 weights (bf16-cast VAE weights cause coloured dashed-line artifacts)
 pipe.vae = AutoencoderKL.from_pretrained(M, subfolder="vae", variant="fp16", torch_dtype=torch.float32)
-pipe.enable_vae_tiling()
 gc.collect()
 print(f"encoded {len(jobs)} prompts in {time.time()-t_all:.1f}s", flush=True)
 
