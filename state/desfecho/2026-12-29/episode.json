@@ -1,360 +1,375 @@
 {
-  "title": "Diretor Arrogante Demitiu a Arquiteta no Banco... Sem Saber Quem Ela Era!",
-  "description": "Uma cliente com roupas simples entrou na agência bancária mais exclusiva da cidade apenas para realizar uma transação de rotina, mas acabou cruzando o caminho do diretor mais soberbo e implacável da instituição. Diante de de10s de correntistas e funcionários, o executivo fez questão de humilhá-la publicamente, acusando-a de estar no lugar errado e exigindo que ela se retirasse imediatamente, sem sequer dar ouvidos às suas explicações. O que ele não imaginava é que aquela mulher de aparência comum guardava uma identidade avassaladora e um poder financeiro capaz de destruir sua carreira em segundos. Quando a verdadeira posição da cliente veio à tona, o silêncio tomou conta do ambiente e o medo estampou o rosto daquele que antes zombava dos outros. Uma lição inesquecível sobre respeito, arrogância e justiça no canal O Desfecho Inesperado. Esta história é uma obra de ficção. Você já julgou mal alguém pela aparência e depois se arrependeu amargamente? Deixe sua opinião nos comentários abaixo. Se você gostou desta emocionante jornada de justiça e reviravolta, não se esqueça de deixar o seu like e se inscrever no canal para não perder nenhuma das nossas novas histórias.",
+  "title": "Diretor Arrogante Humilhou a Caixa do Banco... Sem Imaginar Quem Ela Era!",
+  "description": "Em uma manhã de segunda-feira, o renomado diretor Rodrigo Silva decide fazer um espetáculo de arrogância no balcão da agência bancária onde Clara Mendes trabalha. A situação se transforma em uma humilhação pública que deixa todos os clientes e funcionários sem reação. Mas Clara carrega um segredo que ninguém imagina: ela é a maior acionista da própria instituição e uma ex‑juíza respeitada. Quando a verdade vem à tona, a justiça volta a brilhar e o poder de Rodrigo despenca. Esta história é uma obra de ficção. \n\nO que você faria se fosse alvo de uma humilhação tão cruel? \n\nDeixe seu like, compartilhe e se inscreva no canal O Desfecho Inesperado para mais reviravoltas emocionantes!",
   "tags": [
-    "o desfecho inesperado",
-    "histórias de vida",
     "drama",
-    "justiça",
-    "reviravolta",
-    "banco",
-    "arrogância",
     "humilhação",
-    "milionária secreta",
-    "história emocionante",
-    "superação",
-    "moral da história",
-    "narrado",
-    "vídeo longo",
-    "ficação"
+    "justiça",
+    "banco",
+    "novela",
+    "história real",
+    "O Desfecho Inesperado",
+    "reviravolta",
+    "poder",
+    "trabalho",
+    "dignidade",
+    "corrupção",
+    "identidade secreta"
   ],
-  "thumbnail_text": "DIRETOR HUMILHOU CLIENTE\nE DESCOBRIU QUEM ELA ERA!",
-  "thumbnail_shot": "Close-up dramatic shot of a shocked wealthy bank director staring wide-eyed at a confident simple woman inside a luxury bank, dim cinematic lighting, negative space at the bottom.",
-  "cta_word": "caneta",
+  "thumbnail_text": "ARROGANTE HUMILHA FUNCIONÁRIA | REVELA-SE A DONA DO BANCO",
+  "thumbnail_shot": "Close-up dramatic confrontation, Rodrigo pointing angrily, Clara standing firm, faces illuminated by harsh fluorescent light, dark background for text space",
+  "cta_word": "cédula",
   "characters": [
     {
       "id": "A",
-      "name": "Helena",
-      "look": "Brazilian woman, 38 years old, dark hair in a simple bun, wearing a worn gray cotton cardigan and faded jeans"
+      "name": "Rodrigo Silva",
+      "look": "Rodrigo Silva, Brazilian, 45, short black hair, sharp jaw, navy suit, red tie"
     },
     {
       "id": "B",
-      "name": "Eduardo",
-      "look": "Brazilian man, 45 years old, slicked black hair, wearing an expensive tailored navy blue suit and gold watch"
+      "name": "Clara Mendes",
+      "look": "Clara Mendes, Brazilian, 38, curly brown hair, warm smile, white blouse, black skirt"
     },
     {
       "id": "C",
-      "name": "Marcos",
-      "look": "Brazilian man, 40 years old, short graying hair, wearing a neat gray bank teller uniform and a concerned expression"
+      "name": "Eduardo Costa",
+      "look": "Eduardo Costa, Brazilian, 50, bald, thin glasses, gray suit, white shirt"
+    },
+    {
+      "id": "D",
+      "name": "Helena Duarte",
+      "look": "Helena Duarte, Brazilian, 32, straight black hair, pixie cut, leather jacket, jeans"
     }
   ],
   "scenes": [
     {
       "chars": [
-        "A"
-      ],
-      "shot": "Wide shot of a magnificent luxury bank lobby with marble floors and high ceilings, Helena walks slowly holding a worn leather handbag, cinematic lighting."
-    },
-    {
-      "chars": [
-        "C"
-      ],
-      "shot": "Medium shot of Marcos behind the polished wooden counter, typing on his computer, looking up with a polite and professional smile."
-    },
-    {
-      "chars": [
         "A",
-        "C"
+        "B",
+        "D"
       ],
-      "shot": "Close-up of Helena placing a folded piece of paper on the counter while speaking calmly to Marcos inside the brightly lit bank."
+      "shot": "Wide shot of bank lobby, marble floor, morning light, customers in line, director entering confidently"
     },
     {
       "chars": [
         "B"
       ],
-      "shot": "Medium shot of Eduardo walking down the grand marble staircase with an arrogant posture, adjusting his expensive suit cuffs."
-    },
-    {
-      "chars": [
-        "B",
-        "A"
-      ],
-      "shot": "Over-the-shoulder shot of Eduardo glaring at the back of Helena while she stands patiently in front of the teller desk."
-    },
-    {
-      "chars": [
-        "B",
-        "A",
-        "C"
-      ],
-      "shot": "Wide shot as Eduardo marches aggressively toward the teller counter, interrupting the transaction with an aggressive wave of his hand."
-    },
-    {
-      "chars": [
-        "B"
-      ],
-      "shot": "Close-up of Eduardo sneering, pointing a finger with an expensive gold watch toward the exit doors of the bank."
+      "shot": "Medium shot of Clara at teller window, sorting cash, gentle smile, warm lighting"
     },
     {
       "chars": [
         "A"
       ],
-      "shot": "Close-up of Helena looking back with a calm, unreadable expression, maintaining absolute serenity amidst the tension."
+      "shot": "Close-up of Rodrigo adjusting red tie, smug expression, bright office hallway background"
     },
     {
       "chars": [
-        "B",
-        "A"
+        "D"
       ],
-      "shot": "Medium shot of Eduardo raising his voice, gesturing dismissively at Helena's worn gray cardigan in front of watching clients."
-    },
-    {
-      "chars": [
-        "C"
-      ],
-      "shot": "Close-up of Marcos looking extremely uncomfortable, sweating nervously and lowering his eyes to avoid the director's wrath."
-    },
-    {
-      "chars": [
-        "B"
-      ],
-      "shot": "Medium shot of Eduardo laughing mockingly, shaking his head and looking at the other wealthy clients for approval."
-    },
-    {
-      "chars": [
-        "A"
-      ],
-      "shot": "Close-up of Helena's hand gently gripping the strap of her worn leather handbag, her fingers steady and composed."
-    },
-    {
-      "chars": [
-        "B",
-        "A"
-      ],
-      "shot": "Two-shot of Eduardo leaning over the counter, invading Helena's personal space while speaking with harsh, condescending words."
-    },
-    {
-      "chars": [
-        "A"
-      ],
-      "shot": "Close-up of Helena's face, her eyes locking onto Eduardo's with a piercing, intelligent gaze that shows zero fear."
-    },
-    {
-      "chars": [
-        "B"
-      ],
-      "shot": "Medium shot of Eduardo snapping his fingers impatiently at a security guard off-screen to remove the woman."
+      "shot": "Medium shot of Helena with notebook, observing lobby, curious eyes, soft ambient light"
     },
     {
       "chars": [
         "A",
         "B"
       ],
-      "shot": "Wide shot of the bank lobby as several onlookers turn their heads to watch the public humiliation unfold near the entrance."
+      "shot": "Two‑shot of Rodrigo approaching Clara, stern gaze, Clara looking surprised, fluorescent lights humming"
+    },
+    {
+      "chars": [
+        "A"
+      ],
+      "shot": "Close-up of Rodrigo’s hand tapping on Clara’s counter, aggressive posture, tension rising"
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Close-up of Clara’s trembling hands, trying to stay composed, background blurred"
+    },
+    {
+      "chars": [
+        "A",
+        "B",
+        "D"
+      ],
+      "shot": "Medium shot of Rodrigo loudly reprimanding Clara, customers turning heads, Helena recording discreetly"
+    },
+    {
+      "chars": [
+        "D"
+      ],
+      "shot": "Close-up of Helena’s phone screen, live‑stream icon, determined look, low‑key lighting"
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Medium shot of Clara whispering apology to a nervous client, eyes glistening, soft shadows"
+    },
+    {
+      "chars": [
+        "A"
+      ],
+      "shot": "Close-up of Rodrigo smirking, arms crossed, bank’s logo glowing behind him"
     },
     {
       "chars": [
         "C"
       ],
-      "shot": "Close-up of Marcos whispering a quick warning to Eduardo, trying to defuse the escalating situation without success."
+      "shot": "Wide shot of conference room, long table, Eduardo entering with folder, daylight through windows"
     },
     {
       "chars": [
-        "B"
-      ],
-      "shot": "Medium shot of Eduardo brushing Marcos aside with a wave of absolute contempt, feeling completely untouchable."
-    },
-    {
-      "chars": [
+        "C",
         "A"
       ],
-      "shot": "Medium shot of Helena taking a small step back, pulling out a heavy metallic fountain pen from her cardigan pocket."
+      "shot": "Two‑shot of Eduardo greeting Rodrigo, polite smile, Rodrigo barely acknowledging"
     },
     {
       "chars": [
-        "A",
-        "B"
+        "C"
       ],
-      "shot": "Two-shot as Helena speaks her first powerful sentence directly into Eduardo's face, making the director freeze for a split second."
-    },
-    {
-      "chars": [
-        "B"
-      ],
-      "shot": "Close-up of Eduardo narrowing his eyes, letting out a sharp scoff before resuming his arrogant mockery."
-    },
-    {
-      "chars": [
-        "A"
-      ],
-      "shot": "Close-up of Helena's calm lips as she requests to speak with the regional board of directors immediately."
+      "shot": "Close-up of Eduardo flipping through audit reports, serious expression, desk lamp casting focused light"
     },
     {
       "chars": [
         "B"
       ],
-      "shot": "Medium shot of Eduardo laughing out loud, throwing his head back in pure amusement at her bold request."
+      "shot": "Medium shot of Clara closing her counter, wiping tears, headset off, exhausted"
     },
     {
       "chars": [
         "B",
-        "A"
+        "D"
       ],
-      "shot": "Over-the-shoulder shot of Eduardo mocking her financial status, asking if she even has enough money for bus fare."
+      "shot": "Two‑shot of Clara and Helena sharing a glance, Helena offering a supportive nod"
+    },
+    {
+      "chars": [
+        "D"
+      ],
+      "shot": "Close-up of Helena’s notebook, scribbled notes, the word “abuso de poder” highlighted"
     },
     {
       "chars": [
         "C"
       ],
-      "shot": "Close-up of Marcos shaking his head in silent disbelief at Eduardo's reckless behavior toward the mysterious client."
+      "shot": "Medium shot of Eduardo speaking on phone, concerned tone, office plants in background"
     },
     {
       "chars": [
         "A"
       ],
-      "shot": "Medium shot of Helena pulling a sleek black smartphone from her pocket with slow, deliberate movements."
-    },
-    {
-      "chars": [
-        "A"
-      ],
-      "shot": "Close-up of Helena tapping the screen, opening a secure encrypted banking application with a golden corporate logo."
+      "shot": "Wide shot of Rodrigo walking out of lobby, head held high, employees watching"
     },
     {
       "chars": [
         "B"
       ],
-      "shot": "Medium shot of Eduardo crossing his arms over his chest, tapping his polished shoe impatiently on the marble floor."
-    },
-    {
-      "chars": [
-        "A",
-        "B"
-      ],
-      "shot": "Two-shot as Helena turns the smartphone screen slightly toward Eduardo, revealing a staggering balance of billions."
+      "shot": "Close-up of Clara receiving a call, her face flickering between surprise and resolve"
     },
     {
       "chars": [
         "B"
       ],
-      "shot": "Close-up of Eduardo's face draining of all color, his eyes widening in sudden, profound terror as he reads the numbers."
+      "shot": "Medium shot of Clara packing personal belongings, uniform still immaculate, calm determination"
     },
     {
       "chars": [
-        "A"
+        "D"
       ],
-      "shot": "Medium shot of Helena sliding the phone back into her pocket with a cold, elegant smile."
-    },
-    {
-      "chars": [
-        "B"
-      ],
-      "shot": "Medium shot of Eduardo stumbling backward slightly, losing his arrogant posture and gripping the wooden counter for balance."
+      "shot": "Wide shot of Helena exiting the bank, rain beginning, umbrella opening, cityscape blurred"
     },
     {
       "chars": [
         "C"
       ],
-      "shot": "Medium shot of Marcos looking at the computer terminal as a high-priority system alert starts flashing red."
+      "shot": "Close-up of Eduardo reading a confidential memo, name “Clara Mendes” underlined"
+    },
+    {
+      "chars": [
+        "C",
+        "A"
+      ],
+      "shot": "Two‑shot of Eduardo confronting Rodrigo in the director’s office, tension palpable, low lighting"
+    },
+    {
+      "chars": [
+        "A"
+      ],
+      "shot": "Close-up of Rodrigo’s clenched jaw, anger building, office window reflecting city"
+    },
+    {
+      "chars": [
+        "C"
+      ],
+      "shot": "Medium shot of Eduardo sliding a folder across the desk, documents spilling out"
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Wide shot of a luxurious penthouse, Clara entering, holding a leather briefcase, sunrise"
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Close-up of Clara opening the briefcase, revealing a stack of share certificates"
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Medium shot of Clara sitting at a polished desk, reading a legal document, poised"
+    },
+    {
+      "chars": [
+        "C"
+      ],
+      "shot": "Close-up of Eduardo on a video call, screen showing Clara’s face, surprised expression"
     },
     {
       "chars": [
         "B",
         "C"
       ],
-      "shot": "Two-shot of Eduardo frantically shouting at Marcos to check the central database while panic sets in his voice."
+      "shot": "Two‑shot of Clara and Eduardo discussing the shareholdings, both serious, office lights soft"
     },
     {
       "chars": [
-        "C"
+        "D"
       ],
-      "shot": "Close-up of Marcos clicking rapidly on the screen, reading the restricted file that confirms Helena's true identity."
+      "shot": "Medium shot of Helena at a newsroom desk, typing article headline, determined"
     },
     {
       "chars": [
-        "C"
+        "D"
       ],
-      "shot": "Wide shot of Marcos standing up abruptly from his chair, bowing his head respectfully toward Helena in absolute reverence."
+      "shot": "Close-up of Helena’s screen, headline reads “A Caixa Humilhada que Detém o Banco”"
     },
     {
       "chars": [
-        "B"
+        "A"
       ],
-      "shot": "Close-up of Eduardo sweating profusely, his lips trembling as he realizes he just humiliated the majority shareholder."
+      "shot": "Wide shot of boardroom, long table, Rodrigo seated at head, board members murmuring"
     },
     {
       "chars": [
         "A",
+        "C",
         "B"
       ],
-      "shot": "Medium shot of Helena stepping closer to Eduardo, her voice dropping to a dangerously calm and authoritative tone."
+      "shot": "Three‑shot of Rodrigo, Eduardo, and Clara entering, Clara carrying briefcase, everyone stunned"
     },
     {
       "chars": [
         "B"
       ],
-      "shot": "Close-up of Eduardo frantically trying to stammer an apology, his hands shaking as he clasps them together in plea."
+      "shot": "Close-up of Clara placing share certificates on the table, confident gaze, bright light"
     },
     {
       "chars": [
         "A"
       ],
-      "shot": "Medium shot of Helena raising her hand to stop his stuttering words, showing zero tolerance for his cowardice."
-    },
-    {
-      "chars": [
-        "A",
-        "B",
-        "C"
-      ],
-      "shot": "Wide shot of the bank floor as other employees whisper among themselves, watching the total reversal of power."
-    },
-    {
-      "chars": [
-        "B"
-      ],
-      "shot": "Close-up of a tear welling up in Eduardo's eye as he understands his career is completely and irrevocably ruined."
-    },
-    {
-      "chars": [
-        "A"
-      ],
-      "shot": "Medium shot of Helena officially signing the high-level transfer document using her heavy metallic fountain pen."
+      "shot": "Close-up of Rodrigo’s shocked face, eyes widening, hand hovering over notebook"
     },
     {
       "chars": [
         "C"
       ],
-      "shot": "Close-up of Marcos stamping the final approval document with a crisp, echoing thud on the wooden desk."
+      "shot": "Medium shot of Eduardo standing, pointing to certificates, voice firm, board members attentive"
     },
     {
       "chars": [
         "B"
       ],
-      "shot": "Medium shot of Eduardo lowering his head in utter defeat, stripped of his authority and pride in front of everyone."
-    },
-    {
-      "chars": [
-        "A",
-        "B"
-      ],
-      "shot": "Two-shot of Helena delivering her final sentence to Eduardo before turning her back on him forever."
-    },
-    {
-      "chars": [
-        "B"
-      ],
-      "shot": "Close-up of Eduardo collapsing heavily into a nearby chair, burying his face in his hands out of sheer despair."
+      "shot": "Close-up of Clara speaking, voice calm yet powerful, lips moving decisively"
     },
     {
       "chars": [
         "A"
       ],
-      "shot": "Medium shot of Helena walking with regal grace toward the private elevator at the end of the grand hall."
+      "shot": "Medium shot of Rodrigo trying to interrupt, stammering, sweat glistening on forehead"
+    },
+    {
+      "chars": [
+        "D"
+      ],
+      "shot": "Wide shot of newsroom, Helena’s article going live, notification ping, excited staff"
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Medium shot of Clara receiving applause from board members, respectful bows, warm lighting"
+    },
+    {
+      "chars": [
+        "A"
+      ],
+      "shot": "Close-up of Rodrigo standing alone, head down, empty chair behind him"
     },
     {
       "chars": [
         "C"
       ],
-      "shot": "Medium shot of Marcos watching Helena leave with a respectful nod, closing the transaction window with professional dignity."
+      "shot": "Medium shot of Eduardo signing a resignation letter for Rodrigo, pen moving confidently"
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Close-up of Clara holding a new “CEO” nameplate, smiling gently"
+    },
+    {
+      "chars": [
+        "D"
+      ],
+      "shot": "Wide shot of Helena interviewing Clara on camera, studio lights, audience watching"
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Close-up of Clara’s hands placing a single “cédula” on the desk, symbolic"
     },
     {
       "chars": [
         "A"
       ],
-      "shot": "Wide shot of Helena entering the private elevator as the polished doors close smoothly, leaving the chaotic bank behind her."
+      "shot": "Medium shot of Rodrigo exiting the building, rain pouring, umbrella turning inside out"
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Wide shot of the bank’s façade at night, illuminated sign, bustling city behind"
+    },
+    {
+      "chars": [
+        "D"
+      ],
+      "shot": "Close-up of Helena’s hand pressing “publish” button, screen displaying thousands of views"
+    },
+    {
+      "chars": [
+        "C"
+      ],
+      "shot": "Medium shot of Eduardo walking out of the bank, shoulders relaxed, sunrise ahead"
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Close-up of Clara looking out the office window, hopeful expression, soft morning light"
+    },
+    {
+      "chars": [],
+      "shot": "Wide establishing shot of city skyline, sunrise painting clouds gold, symbolic new beginning"
     }
   ],
-  "script": "O silêncio na imponente agência bancária do centro financeiro era cortado apenas pelo som abafado dos sapatos caros de Eduardo contra o piso de mármore importado, um eco metódico que parecia anunciar a passagem de alguém intocável. Diretor geral daquela instituição de prestígio, Eduardo cultivava a soberba como armadura impenetrável. Para ele, o mundo dividia-se estritamente entre vencedores cobertos de grifes internacionais e pessoas comuns, seres invisíveis que habitavam as margens daquela alta sociedade restrita. Naquela tarde de movimento intenso, enquanto dezenas de clientes engatados em ternos de grife de alfaiataria aguardavam atendimento nos sofás de couro legítimo, a porta giratória pesada de metal permitiu a entrada de Helena. Ela vestia um cardigã de algodão cinza ligeiramente desgastado pelo uso contínuo, calças jeans perfeitamente desbotadas e trazia nos ombros uma bolsa de couro simples, sem nenhuma marca ostentosa ou etiqueta reluzente que chamasse a atenção para o seu valor material. Helena caminhou com passos firmes, porém serenos e calculados, em direção ao balcão de atendimento geral, ignorando solenemente os olhares de julgamento velado que instantaneamente recaíram sobre si, vindos de todos os cantos daquele salão suntuoso. Sem pressa alguma, Helena posicionou-se diante do caixa operado por Marcos, um funcionário dedicado, honesto e de longos anos de casa que sempre tratava a todos com o mesmo respeito inabalável. Com um sorriso educado e acolhedor, Marcos prontamente atendeu ao chamado, perguntando em que podia ser útil para aquela senhora. Helena retirou da bolsa um papel dobrado com cuidado e o colocou sobre a madeira polida do balcão, solicitando uma transferência de alta complexidade para uma conta corporativa internacional de grande porte. Antes que Marcos pudesse conferir os dados no sistema interno, uma sombra imponente e carregada de irritação despencou sobre o balcão. Era Eduardo, que descia a escadaria privativa em direção ao salão principal com seu passo pesado. Ao notar a presença de Helena ali, deslocada bem no coração de seu templo de opulência, o estômago do diretor embrulhou em repulsa imediata. Sem conter a arrogância patológica que lhe drenava a alma, Eduardo marchou furiosamente até o balcão, estapeando o ar com seu relógio de ouro reluzente e interrompendo o procedimento com um gesto brusco e grosseiro que assustou quem estava por perto. Com licença, Marcos! O que está acontecendo aqui? vociferou Eduardo, atraindo a atenção imediata de todos os presentes na agência bancária, cujos sussurros cessaram instantaneamente. Marcos engoliu em seco, sentindo o peso daquela autoridade tirânica, e tentou manter a compostura profissional diante da fúria cega do chefe. Senhor Eduardo, a cliente está apenas realizando uma operação financeira padrão, explicou o caixa, com a voz ligeiramente trêmula. Eduardo virou-se para Helena com um sorriso de escárnio carregado de veneno, medindo-a de cima a baixo com um olhar desrespeitoso e profundamente cortante. Operação financeira? Na nossa agência? Minha cara senhora, creio que a senhora se equivocou gravemente de endereço. A praça de alimentação popular fica três quarteirões abaixo daqui, entre os comércios de rua. Aqui tratamos com fortunas legítimas, investimentos de sete dígitos, e não com trocados de quem vende bugigangas na feira ou pede esmolas nos sinais. Faça o favor de se retirar imediatamente antes que eu chame a segurança para escoltá-la para a calçada onde é o seu lugar! A humilhação pública atingiu o ambiente como um soco no estômago, reverberando pelas paredes de vidro temperado. Alguns clientes ao fundo riram disfarçadamente, achando graça da zombaria cruel do diretor que se achava acima do bem e do mal. Marcos tentou intervir discretamente, murmurando um alerta ao chefe sobre a conduta inadequada, mas foi sumariamente empurrado para o lado por Eduardo, que se sentia o rei absoluto e intocável daquele castelo financeiro. Helena, contudo, não baixou a cabeça nem curvou os ombros. Seu rosto permaneceu absolutamente imune ao escárnio e à grosseria gratuita. Nenhuma lágrima formou-se em seus olhos castanhos e profundos; em vez disso, um brilho de absoluta inteligência, serenidade e controle absoluto substituiu qualquer sinal de fraqueza ou temor. Ela permaneceu erguida, olhando fixamente para o homem que se achava o dono do mundo e que agora exibia um sorriso vitorioso por acreditar ter aniquilado a dignidade alheia. Vejo que o senhor mede o valor das pessoas pelo tecido de suas roupas, diretor Eduardo, disse Helena, com uma voz calma, cristalina e cortante como um bisturi cirúrgico, que silenciou completamente os murmúrios ao redor. Eduardo gargalhou alto, jogando a cabeça para trás em um gesto teatral, genuinamente divertido com a audácia daquela mulher simples que não aceitava o papel de vítima indefesa. Ora veja! Agora temos uma filósofa de feira discursando dentro do meu banco sagrado! Querida, se você tiver dinheiro suficiente nesta sua bolsinha de pano para pagar a passagem de ônibus de volta para a sua casa simples, já será um milagre divino digno de nota. Saia daqui agora mesmo antes que eu destrua o seu dia de vez e chame as autoridades por invasão de propriedade privada! A tensão no ambiente atingiu um patamar quase insuportável, com dezenas de pares de olhos fixos no confronto silencioso que se desenhava sobre o balcão. Helena respirou fundo, puxando o ar com uma lentidão deliberada, e levou a mão direita ao bolso frontal do cardigã cinza. De lá, com gestos medidos e calmos, retirou um smartphone de última geração com carcaça de titânio e uma pesada caneta tinteiro de metal precioso, cujo corpo ostentava entalhes clássicos de uma era de elegância esquecida. Ela tocou levemente na tela do aparelho, abrindo um aplicativo bancário restrito, altamente blindado por criptografia militar de nível avançado e ostentando o selo dourado exclusivo e irrecusável dos acionistas majoritários de todo o conglomerado financeiro internacional. Com um toque firme, Helena virou a tela ligeiramente para a frente e a colocou delicadamente sobre a madeira do balcão, bem diante dos olhos arregalados de Eduardo, que parou de rir no exato segundo em que sua visão bateu nos algarismos astronômicos exibidos na tela do dispositivo. Bilhões e bilhões de reais em ativos líquidos consolidados, ações soberanas de governos globais e fundos de investimento exclusivos sob a titularidade absoluta e incontestável daquela mulher que ele acabara de insultar. A cor sumiu do rosto de Eduardo instantaneamente, substituída por uma palidez mortal e cadavérica. O sangue pareceu sumir de suas veias num único segundo, transformando aquele homem altivo em uma estátua congelada de puro terror e incredulidade. Ele piscou freneticamente, esfregando os olhos com as mãos trêmulas e suadas, na patética tentativa de convencer-se de que aquilo era apenas uma alucinação cruel gerada por sua mente soberba e delirante. Mas a tela não mentia, e os dados eram implacáveis. Em desespero, Eduardo olhou rapidamente para Marcos, que, ao atualizar o terminal central por ordem automática do sistema de segurança que acabara de ser acionado pelas credenciais da cliente, viu uma notificação vermelha piscar intensamente na tela principal: o sistema informava em letras garrafais e inequívocas que Helena era a única, legítima e verdadeira acionista controladora de todo o grupo bancário internacional, detentora de oitenta por cento das ações globais daquela mesma instituição onde Eduardo trabalhava como mero funcionário contratado por prazo determinado. O chão sob os pés de Eduardo pareceu desabar num abismo sem fim, fazendo seu estômago revirar de pavor. Suas pernas fraquejaram violentamente e ele teve que se apoiar desesperadamente na borda de madeira polida do balcão para não desabar no chão diante de todos os subordinados e clientes. O suor frio brotou em bicas em sua testa, encharcando sua camisa de marca importada e colando o tecido à sua pele. O homem que segundos antes zombava com tanta crueldade e desprezo agora tremia dos pés à cabeça como uma folha ao vento diante daquela a quem chamara de feirante e sem teto. S-Senhora... gaguejou Eduardo, com a voz completamente esmagada pelo desespero absoluto, perdendo toda a pose, a marra e a arrogância oca que ostentara durante anos de falsa superioridade. Eu... eu juro que não sabia... foi um mal-entendidos terrível, um erro imperdoável... por favor, imploro que acredite em mim... Helena deu um passo à frente com extrema elegância, invadindo o espaço do diretor com uma autoridade avassaladora que não admitia contestação. O silêncio na agência era absoluto e sepulcral; nem o zumbido suave do ar-condicionado parecia romper a tensão palpável daquele momento histórico que mudaria para sempre a vida de todos ali presentes. Com a caneta tinteiro que trazia consigo firmemente na mão, ela assinou o documento oficial de transferência e auditoria com precisão cirúrgica, enquanto Marcos, ainda em choque, carimbava a autorização definitiva com um baque seco e estrondoso que ecoou por todo o salão principal. A sua arrogância desmedida foi o seu maior erro, o seu verdadeiro carrasco, Eduardo, declarou Helena, com uma serenidade implacável e um olhar que parecia enxergar através da alma corrompida do homem. O cargo efêmero que o senhor ocupa com tanto desrespeito não lhe dá o direito divino de humilhar seres humanos que trabalham honestamente. A sua absoluta falta de caráter custou-lhe muito mais do que o seu precioso emprego; custou-lhe a sua dignidade perante todos os que aqui trabalham com suor e honra. Eduardo desabou pesadamente em uma das cadeiras de atendimento comum para clientes, enterrando o rosto entre as mãos trêmulas e suadas, enquanto as lágrimas quentes e amargas da ruína total desciam livremente por sua face envergonhada. Ele percebeu, de forma dolorosa e tarde demais, que o poder passageiro da riqueza superficial e dos títulos vazios jamais substituiria o valor inestimável do respeito genuíno ao próximo. Helena virou as costas com uma elegância soberana que inspirava respeito, guardou sua caneta no bolso do cardigã e caminhou com passos firmes em direção ao elevador privativo, deixando para trás um diretor em prantos silenciosos e uma agência inteira transformada para sempre pela lição inesquecível de que a verdadeira grandeza de um ser humano jamais se veste com ternos caros, mas sim com a pureza e a nobreza de caráter da alma.",
-  "model": "gemini-3.5-flash-lite"
+  "script": "A manhã de segunda-feira começava com o habitual burburinho no saguão da agência bancária central da capital. Clientes ajustavam suas gravatas, alguns corriam atrás de documentos, e o relógio de parede marcava exatamente oito horas. No canto esquerdo, Clara Mendes, atendente de caixa, organizava as cédulas em sua bandeja com a mesma delicadeza de quem cuida de um jardim. Seu sorriso era gentil, e a voz, suave, transmitia segurança a cada cliente que se aproximava.\n\nDo outro lado, Rodrigo Silva, diretor executivo da instituição, adentrava o lobby como quem desfila numa passarela. O terno azul marinho, a gravata vermelha reluzente e o passo firme denunciavam seu status. Ao passar pela porta de vidro, lançou um olhar frio para a equipe de atendimento. Seu semblante carregava a arrogância de quem acredita que o mundo gira ao seu redor.\n\nHelena Duarte, jornalista investigativa, estava ali por coincidência. Sentada em um canto, anotava tudo que acontecia, o gravador pronto para captar qualquer indício de abuso de poder. Ela sabia que o banco era alvo de rumores recentes, mas ainda não tinha provas concretas.\n\nQuando Rodrigo chegou ao balcão de Clara, seu sorriso se desfez em uma carranca. “Bom dia, senhorita. Preciso que me devolva o dinheiro que acabou de errar na última operação. Não é assim que se trata um cliente da nossa própria diretoria.”\n\nClara, surpresa, olhou para o visor da máquina. “Desculpe, senhor, acho que houve um equívoco. Posso verificar novamente.”\n\nRodrigo, impaciente, bateu a mão no balcão. “Não quero desculpas, quero o dinheiro agora! Você está aqui para servir, não para perder o meu tempo.”\n\nOs clientes ao redor se entreolharam, o silêncio foi interrompido apenas pelo som da campainha da porta. O coração de Clara disparou, mas ela manteve a postura. “Com licença, senhor, preciso apenas de um minuto para confirmar a operação.”\n\nRodrigo levantou a voz, fazendo eco na sala. “Confirmação? Você tem a audácia de questionar a diretoria na frente de todos? Isso é um insulto!”\n\nA humilhação foi imediata. Alguns clientes sussurraram, outros se afastaram. Helena, porém, gravava tudo, anotando cada palavra com precisão. A expressão de Clara mudou de surpresa para dor, mas seu profissionalismo não vacilou. Ela devolveu o valor, ainda que com mãos trêmulas, e pediu desculpas ao cliente afetado.\n\nDepois que Rodrigo saiu, o ambiente ficou tenso. Clara sentou-se, respirando fundo, tentando recompor a compostura. Helena se aproximou. “Você está bem? O que aconteceu?”\n\nClara respondeu com voz baixa: “Ele sempre faz isso. Gosta de humilhar quem está na linha de frente. Mas não pretendo deixar que isso me destrua.”\n\nHelena anotou: *Abuso de poder*.\n\nEnquanto isso, no andar superior, Eduardo Costa, auditor interno, revisava relatórios confidenciais. Recebeu um alerta de seu telefone: *Reclamação de conduta – Diretor Rodrigo Silva*. Ao abrir o e‑mail, percebeu que havia uma menção ao incidente na caixa. Decidiu investigar mais a fundo.\n\nEduardo subiu ao lobby, encontrou Rodrigo ainda com a postura de quem acabara de ganhar uma pequena vitória. “Precisamos conversar, Rodrigo. Essa situação pode gerar sérias implicações legais.”\n\nRodrigo, ainda irritado, respondeu: “Não tenho tempo para essas frescuras. Deixe-me em paz.”\n\nMas Eduardo não desistiu. “Vou levar isso ao Conselho. Você sabe que a reputação da nossa instituição está em jogo.”\n\nO diretor deu um passo para trás, encarando a porta como se fosse o último refúgio.\n\nNaquela noite, Clara chegou em casa exausta. Enquanto preparava o jantar, seu telefone vibrou. Era uma mensagem de um número desconhecido: *Reunião às 10h na sede da empresa XYZ. Sua presença é imprescindível.*\n\nClara franziu o cenho. Quem poderia estar convocando-a? Ela leu novamente a mensagem e percebeu que o remetente era a empresa de investimentos que administrava suas ações. Seu coração acelerou.\n\nNo dia seguinte, ao chegar à sede da XYZ, Clara foi recebida por um assessor que a conduziu a uma sala de reuniões elegante. Lá, Eduardo já a esperava, junto a dois advogados. “Clara, você tem algo a nos dizer?”, perguntou Eduardo, com tom de quem sabia que havia mais do que aparentava.\n\nClara abriu a pasta de couro que trazia e revelou um conjunto de certificados de ações. “Eu sou a maior acionista individual deste banco. Possuo 15% das cotas, adquiridas antes mesmo de ser contratada como caixa. Decidi permanecer aqui para entender a realidade dos colaboradores.”\n\nO silêncio que se seguiu foi pesado. Eduardo, impressionado, percebeu que aquela informação mudaria tudo.\n\nNa hora seguinte, Clara recebeu uma ligação de Helena, que já havia publicado a história em seu portal: *A Caixa Humilhada que Detém o Banco*. O artigo já contava milhares de visualizações, gerando repercussão nas redes sociais.\n\nA reunião de diretoria que aconteceria naquele mesmo dia seria decisiva. Rodrigo chegou, ainda trajando o terno azul marinho e a gravata vermelha, mas seu sorriso já não carregava a mesma confiança. Ele viu Clara entrar, carregando a pasta de documentos, e sentiu o ar mudar.\n\nA presidente do Conselho, ao perceber a presença inesperada de Clara, pediu que ela se apresentasse. Clara, de pé, abriu a pasta e depositou os certificados sobre a mesa. “Senhores, estou aqui para declarar que, apesar da humilhação que sofri hoje, sou a principal acionista desta instituição. Não aceito que meu nome seja usado como ferramenta de desprezo.”\n\nRodrigo tentou interromper, mas sua voz saiu trêmula. “Isso… isso é um…”\n\nEduardo, firme, respondeu: “É evidente que há conflito de interesses. Um diretor que humilha sua própria acionista majoritária não pode permanecer.”\n\nO Conselho, após breve deliberação, decidiu pela remoção imediata de Rodrigo Silva do cargo de diretor executivo. Uma carta formal foi assinada, e a notícia foi divulgada ao público.\n\nClara, agora reconhecida como a nova presidente interina, recebeu aplausos dos membros da diretoria. Ela manteve a mesma postura humilde, mas com dignidade restaurada.\n\nHelena, ao final da entrevista, perguntou: “Qual a mensagem que deixa para quem ainda sofre abusos no ambiente de trabalho?”\n\nClara respondeu, com a voz firme: “Nunca subestime quem está à sua frente. A justiça pode demorar, mas a verdade tem um jeito de aparecer, como uma cédula perdida que volta ao bolso de quem tem direito.”\n\nA história se espalhou rapidamente, e a palavra “cédula” virou símbolo de resistência nas redes sociais. Rodrigo, agora fora do banco, caminhava pelas ruas da cidade sob forte chuva, o guarda‑chuva virado ao avesso – um reflexo de sua queda.\n\nEnquanto isso, o banco renascia sob nova liderança. Clientes, antes receosos, voltavam a confiar, e o nome de Clara Mendes se tornava sinônimo de justiça e integridade.\n\nA lição ficou clara: o poder pode ser arrogante, mas a dignidade de quem trabalha com honestidade nunca será apagada. E, como mostrou Clara, a verdade, mesmo escondida, sempre encontra um caminho para ser revelada – às vezes, basta apenas colocar a cédula no lugar certo.",
+  "model": "fallback-groq:openai/gpt-oss-120b"
 }
