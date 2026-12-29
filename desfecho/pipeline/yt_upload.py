@@ -612,6 +612,10 @@ def cmd_episode(args):
     desfecho = is_desfecho_channel(args.channel)
     if desfecho:
         shorts_list = shorts_list[:2]
+        _now = datetime.now(ZoneInfo("America/Sao_Paulo"))
+        if _now.date() < DESFECHO_SHORTS_RESUME.date():
+            print("Desfecho Shorts paused until 2026-12-31; skipping Shorts for this episode.", flush=True)
+            shorts_list = []
         shorts_list = [normalize_desfecho_short(s, i, {"title": title}) for i, s in enumerate(shorts_list, 1)]
         # Keep the two normalized titles distinct.
         if len(shorts_list) == 2 and shorts_list[0]["title"] == shorts_list[1]["title"]:
