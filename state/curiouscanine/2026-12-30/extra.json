@@ -1,0 +1,31 @@
+{
+ "word": "TOY",
+ "thumb_lines": [
+  "BRINGS TOY",
+  "WHAT IT MEANS"
+ ],
+ "pinned_comment": "When does your dog bring you their toy the most? Let us know below and comment TOY!",
+ "shorts": [
+  {
+   "title": "Why your dog brings you their favorite toy #shorts",
+   "blurb": "They just want to share their happiness with you! 🧸"
+  },
+  {
+   "title": "Why your dog greets you with a toy #shorts",
+   "blurb": "It is their ultimate sign of friendship and trust! 💛"
+  },
+  {
+   "title": "Your dog thinks this is the best greeting #shorts",
+   "blurb": "Nothing beats a wagging tail and a squeaky toy! 🐕"
+  },
+  {
+   "title": "Why your dog drops toys at your feet #shorts",
+   "blurb": "They are politely asking for a fun game together! ✨"
+  },
+  {
+   "title": "Why your dog holds toys when excited #shorts",
+   "blurb": "It helps them channel all that joyful energy! 🎾"
+  }
+ ],
+ "provider": "gemini:gemini-3.5-flash-lite"
+}

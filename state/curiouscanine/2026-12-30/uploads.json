@@ -1,0 +1,80 @@
+{
+  "shorts": {
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-30/short1.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "tHf0wG_LiKE",
+      "url": "https://youtu.be/tHf0wG_LiKE",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-30T21:12:18Z",
+      "publish_at": "2026-12-30T21:12:18Z",
+      "full_url": "https://youtu.be/zZiJJZUfhUQ",
+      "link_comment_pending": true
+    },
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-30/short2.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "irIpqauz36E",
+      "url": "https://youtu.be/irIpqauz36E",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-31T00:12:18Z",
+      "publish_at": "2026-12-31T00:12:18Z",
+      "full_url": "https://youtu.be/zZiJJZUfhUQ",
+      "link_comment_pending": true
+    },
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-30/short3.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "pVrmA8D1Q3U",
+      "url": "https://youtu.be/pVrmA8D1Q3U",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-31T03:30:00Z",
+      "publish_at": "2026-12-31T03:30:00Z",
+      "full_url": "https://youtu.be/zZiJJZUfhUQ",
+      "link_comment_pending": true
+    },
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-30/short4.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "JBIzpr4cbps",
+      "url": "https://youtu.be/JBIzpr4cbps",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-31T13:00:00Z",
+      "publish_at": "2026-12-31T13:00:00Z",
+      "full_url": "https://youtu.be/zZiJJZUfhUQ",
+      "link_comment_pending": true
+    },
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-30/short5.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "H-BPHb4bF7I",
+      "url": "https://youtu.be/H-BPHb4bF7I",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2026-12-31T16:15:00Z",
+      "publish_at": "2026-12-31T16:15:00Z",
+      "full_url": "https://youtu.be/zZiJJZUfhUQ",
+      "link_comment_pending": true
+    }
+  },
+  "full": {
+    "containsSyntheticMedia": true,
+    "id": "zZiJJZUfhUQ",
+    "url": "https://youtu.be/zZiJJZUfhUQ",
+    "requested": "public",
+    "privacy": "public",
+    "forced_private": false,
+    "playlist": {
+      "id": "PLHIsdecjM3-8",
+      "title": "Why Dogs Do That",
+      "item_id": "UExISXNkZWNqTTMtOC45ODRDNTg0QjA4NkFBNkQy"
+    },
+    "comment": {
+      "id": "UgzqisY1edNf-SrOyY54AaABAg"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-30",
+  "title": "Why Does Your Dog Bring You Their Toy? (What It Really Means)",
+  "word": "TOY",
+  "provider": "gemini:gemini-3.5-flash-lite",
+  "long_duration": 279.79,
+  "shorts_durations": [
+    23.92,
+    18.83,
+    21.67,
+    22.35,
+    21.38
+  ],
+  "music": "Wayne Jones - Toy Piano.mp3",
+  "images_rejected": 14,
+  "images_refilled": 7,
+  "fixes": [
+    "Section 0 word count 136 out of range [95, 110], rewriting..."
+  ]
+}
