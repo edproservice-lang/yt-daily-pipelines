@@ -1,0 +1,376 @@
+{
+  "title": "O Sobrinho Desprezou o Tio na Oficina... Até o Testamento Revelar Quem Ficou com a Fortuna!",
+  "description": "Durante anos, o velho relojoeiro Alberto trabalhou duro em sua modesta oficina, enquanto seus sobrinhos ricos o tratavam com desdém e vergonha pública. Para eles, Alberto não passava de um velhote ultrapassado, vestindo roupas gastas e vivendo entre engrenagens velhas. O único que sempre esteve ao seu lado, oferecendo um ombro amigo e ajudando nas tarefas pesadas, foi Marcos, um homem simples que nunca pediu nada em troca. Quando Alberto faleceu, a família gananciosa apareceu em peso no escritório do advogado para garantir a partilha dos bens luxuosos e das contas bancárias que imaginavam herdar. Mas a leitura do testamento reservava uma surpresa devastadora para os arrogantes, provando que a verdadeira riqueza está no afeto e na dignidade. Esta história é uma obra de ficção. Quem você acha que merecia a herança do velho Alberto? Deixe sua opinião nos comentários. Se você gostou desta emocionante lição sobre justiça e valor humano, deixe o seu like e inscreva-se no canal O Desfecho Inesperado para não perder nenhuma novidade!",
+  "tags": [
+    "o desfecho inesperado",
+    "histórias de vida",
+    "drama familiar",
+    "herança",
+    "justiça",
+    "testamento",
+    "emocionante",
+    "superação",
+    "lição de moral",
+    "novelinha",
+    "narrado",
+    "história comovente",
+    "reviravolta",
+    "canal do youtube",
+    "drama"
+  ],
+  "thumbnail_text": "O TESTAMENTO REVELOU O SEGREDO\nELES PERDERAM TUDO NO FINAL",
+  "thumbnail_shot": "Close-up of an elderly man handing a vintage pocket watch to a humble man inside a dimly lit clock repair shop, dramatic lighting, intense emotional expressions",
+  "cta_word": "relógio",
+  "characters": [
+    {
+      "id": "A",
+      "name": "Alberto",
+      "look": "Brazilian elderly man, 70 years old, white messy hair, kind wrinkled face, wearing a faded blue cotton shirt."
+    },
+    {
+      "id": "B",
+      "name": "Marcos",
+      "look": "Brazilian adult man, 40 years old, short dark hair, warm honest face, wearing a plain gray canvas apron over a t-shirt."
+    },
+    {
+      "id": "C",
+      "name": "Bernardo",
+      "look": "Brazilian adult man, 45 years old, slicked-back dark hair, arrogant expression, wearing an expensive tailored dark suit."
+    },
+    {
+      "id": "D",
+      "name": "Clara",
+      "look": "Brazilian adult woman, 42 years old, blonde hair tied back, haughty look, wearing a designer red blouse and gold jewelry."
+    }
+  ],
+  "scenes": [
+    {
+      "chars": [
+        "A",
+        "B"
+      ],
+      "shot": "Medium shot, inside a small clock repair shop, Alberto fixing a clock while Marcos sweeps the floor, warm yellowish light."
+    },
+    {
+      "chars": [
+        "A",
+        "B"
+      ],
+      "shot": "Close-up of Alberto's hands delicately placing a tiny gear inside an old pocket watch, quiet atmosphere, focused lighting."
+    },
+    {
+      "chars": [
+        "C",
+        "D"
+      ],
+      "shot": "Wide shot, sidewalk outside the repair shop, Bernardo and Clara looking with disgust at the dusty storefront, bright daylight."
+    },
+    {
+      "chars": [
+        "A",
+        "C",
+        "D"
+      ],
+      "shot": "Medium shot, Bernardo and Clara entering the shop, crossing arms, looking down at Alberto with disdain."
+    },
+    {
+      "chars": [
+        "A",
+        "C"
+      ],
+      "shot": "Close-up of Bernardo pointing a finger mockingly at Alberto's worn-out clothes, arrogant smirk on his face."
+    },
+    {
+      "chars": [
+        "A",
+        "B"
+      ],
+      "shot": "Medium shot, Marcos stepping forward to shield Alberto, maintaining a calm and respectful posture."
+    },
+    {
+      "chars": [
+        "C",
+        "D"
+      ],
+      "shot": "Close-up of Clara turning her head away in disgust, covering her nose as if the workshop smelled bad."
+    },
+    {
+      "chars": [
+        "A",
+        "C",
+        "D"
+      ],
+      "shot": "Wide shot, Bernardo tossing a small box of old tools on the counter before walking away laughing with Clara."
+    },
+    {
+      "chars": [
+        "A",
+        "B"
+      ],
+      "shot": "Medium shot, Alberto looking down sadly at the counter, shaking his head with a tired sigh."
+    },
+    {
+      "chars": [
+        "A",
+        "B"
+      ],
+      "shot": "Close-up of Marcos placing a comforting hand on Alberto's shoulder, offering a reassuring smile."
+    },
+    {
+      "chars": [
+        "A",
+        "B"
+      ],
+      "shot": "Medium shot, Alberto and Marcos sharing a cup of black coffee at the small wooden table in the back of the shop."
+    },
+    {
+      "chars": [
+        "A"
+      ],
+      "shot": "Close-up of Alberto opening a heavy metal safe hidden behind a calendar on the wall, solemn expression."
+    },
+    {
+      "chars": [
+        "A",
+        "B"
+      ],
+      "shot": "Medium shot, Alberto handing a sealed yellow envelope to Marcos, whispering softly."
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Close-up of Marcos looking at the envelope with curiosity and respect, holding it carefully with both hands."
+    },
+    {
+      "chars": [
+        "A"
+      ],
+      "shot": "Medium shot, Alberto closing his eyes and leaning back on his chair, looking exhausted."
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Close-up of Marcos noticing Alberto's sudden stillness, panic washing over his face."
+    },
+    {
+      "chars": [
+        "A",
+        "B"
+      ],
+      "shot": "Wide shot, Marcos rushing to the phone on the desk to call for help, dramatic angle."
+    },
+    {
+      "chars": [],
+      "shot": "Medium shot, exterior of a modest hospital entrance under a cloudy grey sky, somber mood."
+    },
+    {
+      "chars": [
+        "B",
+        "C",
+        "D"
+      ],
+      "shot": "Medium shot in a hospital hallway, Bernardo and Clara arriving dressed in expensive mourning clothes, pushing past Marcos."
+    },
+    {
+      "chars": [
+        "C"
+      ],
+      "shot": "Close-up of Bernardo pushing Marcos aggressively against the wall, whispering harsh accusations about the funeral."
+    },
+    {
+      "chars": [
+        "B",
+        "C",
+        "D"
+      ],
+      "shot": "Wide shot, hospital waiting room, Bernardo and Clara ignoring Marcos entirely as they discuss money."
+    },
+    {
+      "chars": [
+        "C",
+        "D"
+      ],
+      "shot": "Close-up of Clara checking her luxury wristwatch impatiently, complaining loudly about the delay."
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Medium shot of Marcos sitting alone on a wooden bench, holding Alberto's old pocket watch tightly in his hands."
+    },
+    {
+      "chars": [],
+      "shot": "Wide shot, interior of a grand law office with large mahogany bookshelves and a polished desk."
+    },
+    {
+      "chars": [
+        "B",
+        "C",
+        "D"
+      ],
+      "shot": "Medium shot, Bernardo and Clara sitting arrogantly at the lawyer's desk, whispering and smiling greedily."
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Close-up of Marcos sitting quietly in the corner chair, keeping his head bowed with quiet dignity."
+    },
+    {
+      "chars": [
+        "C"
+      ],
+      "shot": "Medium shot, Bernardo standing up and speaking loudly to the lawyer, demanding immediate access to the properties."
+    },
+    {
+      "chars": [
+        "D"
+      ],
+      "shot": "Close-up of Clara adjusting her necklace, laughing smugly as if the inheritance was already in her bank account."
+    },
+    {
+      "chars": [],
+      "shot": "Close-up of the lawyer opening a formal leather folder, pulling out an official document with a serious face."
+    },
+    {
+      "chars": [
+        "C",
+        "D"
+      ],
+      "shot": "Medium shot, Bernardo and Clara leaning forward eagerly across the desk, eyes wide with anticipation."
+    },
+    {
+      "chars": [],
+      "shot": "Close-up of the lawyer clearing his throat and adjusting his glasses under the tense room lighting."
+    },
+    {
+      "chars": [
+        "C",
+        "D"
+      ],
+      "shot": "Close-up of Bernardo nodding confidently, expecting his name to be read first as the primary heir."
+    },
+    {
+      "chars": [],
+      "shot": "Medium shot, the lawyer beginning to read the first lines of the last will and testament aloud."
+    },
+    {
+      "chars": [
+        "C"
+      ],
+      "shot": "Close-up of Bernardo's smile starting to fade as the lawyer mentions specific dates and past rejections."
+    },
+    {
+      "chars": [
+        "D"
+      ],
+      "shot": "Medium shot, Clara furrowing her brow in confusion, exchanging a nervous glance with her brother."
+    },
+    {
+      "chars": [],
+      "shot": "Close-up of the document showing official stamps and Alberto's signature in faded blue ink."
+    },
+    {
+      "chars": [
+        "C",
+        "D"
+      ],
+      "shot": "Wide shot, Bernardo standing up abruptly in outrage, slamming his hands onto the lawyer's desk."
+    },
+    {
+      "chars": [
+        "C"
+      ],
+      "shot": "Close-up of Bernardo shouting in disbelief, veins popping on his neck as he demands an explanation."
+    },
+    {
+      "chars": [
+        "D"
+      ],
+      "shot": "Medium shot, Clara gasping loudly and clutching her chest in pure shock at what the lawyer just revealed."
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Close-up of Marcos looking up slowly from his chair, eyes wide with astonishment as his name is called."
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Medium shot, Marcos standing up hesitantly, holding the yellow envelope he received from Alberto."
+    },
+    {
+      "chars": [
+        "C",
+        "D"
+      ],
+      "shot": "Wide shot, Bernardo and Clara turning around in fury, pointing fingers at Marcos and yelling insults."
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Close-up of Marcos calmly placing the yellow envelope on the lawyer's desk next to the will."
+    },
+    {
+      "chars": [],
+      "shot": "Medium shot, the lawyer opening the yellow envelope and revealing multiple property deeds and bank certificates."
+    },
+    {
+      "chars": [
+        "C",
+        "D"
+      ],
+      "shot": "Close-up of Clara staring in horror at the wealth being transferred to the humble helper, mouth wide open."
+    },
+    {
+      "chars": [
+        "C"
+      ],
+      "shot": "Medium shot, Bernardo trying to grab the papers from the desk, but the lawyer pulls them away firmly."
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Close-up of Marcos taking a deep breath, wiping a stray tear from his cheek with a humble smile."
+    },
+    {
+      "chars": [
+        "C",
+        "D"
+      ],
+      "shot": "Wide shot, Bernardo and Clara storming out of the office in absolute disgrace, slamming the heavy door behind them."
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Medium shot, Marcos shaking hands with the lawyer, accepting the responsibility with grace and humility."
+    },
+    {
+      "chars": [
+        "B"
+      ],
+      "shot": "Close-up of Marcos looking out the office window at the sunset, holding the pocket watch up to the light."
+    }
+  ],
+  "script": "A cidade grande guardava segredos em cada esquina, mas poucos lugares eram tão honestos quanto a pequena oficina de consertos de relógios do velho Alberto. Pelas mãos calejadas de Alberto passaram gerações de relógios de parede, relógios de bolso e relógios de pulso que pareciam mortos, mas que ele fazia questão de reviver com paciência infinita. Para Alberto, cada engrenagem tinha uma alma e cada tique-taque representava o valor de um momento vivido com dignidade. No entanto, fora daquela oficina modesta, a vida familiar do velho relojoeiro era marcada por um vazio doloroso. Seus únicos parentes vivos, o sobrinho Bernardo e a sobrinha Clara, nunca esconderam o desprezo que sentiam pela simplicidade do tio. Para eles, Alberto não passava de um velhote ultrapassado que insistia em viver entre ferramentas velhas e cheiro de óleo, enquanto eles desfilavam em carros importados e frequentavam os círculos mais elitizados da sociedade. Bernardo, vestindo sempre ternos de grife caríssimos, fazia questão de passar em frente à oficina apenas para zombar da aparência do tio. Certa tarde, o sino da porta soou anunciando a entrada indesejada de Bernardo e Clara, que traziam no rosto a expressão típica de quem estava pisando em um chiqueiro. Bernardo cruzou os braços, olhou ao redor com nojo e disparou suas habituais ofensas, dizendo que o tio fedia a graxa e que era uma vergonha para o sobrenome da família morar naquele buraco esquecido por Deus. Clara, abanando o próprio nariz com uma revista de luxo, completou com um sorriso debochado, afirmando que o velho deveria ter a decência de fechar as portas e pedir esmola em outro lugar, pois ninguém com um pingo de classe aguentava aquele ambiente decadente. Alberto apenas abaixou a cabeça, engolindo a humilhação em silêncio, com os olhos marejados de uma dor antiga e constante. Mas quem sempre estava lá para amparar o mestre nos momentos mais difíceis era Marcos. Marcos era um homem simples, de mãos calejadas pelo trabalho pesado, que havia encontrado na oficina de Alberto não apenas um emprego de ajudante, mas um verdadeiro lar e uma figura paterna. Quando Bernardo e Clara jogaram uma caixa de ferramentas velhas sobre o balcão e saíram rindo alto, foi Marcos quem correu para o lado do velho, colocou a mão em seu ombro e disse com firmeza que o valor de um ser humano nunca estaria nas roupas que vestia ou no dinheiro que ostentava. Alberto levantou o olhar para Marcos e esboçou um sorriso fraco, sentindo que, pelo menos, havia encontrado lealdade verdadeira em meio à tempestade da própria família. Nos meses seguintes, a saúde de Alberto começou a fraquezar rapidamente, consumida pelo peso dos anos e pelas tristezas acumuladas. Sentindo que o fim se aproximava, o velho relojoeiro chamou Marcos para uma conversa reservada nos fundos da oficina. Com as mãos trêmulas, Alberto abriu o cofre embutido na parede e de lá retirou um envelope amarelo lacrado com cera vermelha, entregando-o nas mãos do fiel ajudante com uma recomendação estrita para que ele só abrisse o documento após a leitura oficial do testamento. Poucos dias depois, Alberto descansou para sempre, deixando um silêncio pesado na oficina que ele tanto amava. A notícia da morte do velho relojoeiro mal havia se espalhado quando Bernardo e Clara apareceram no hospital, não para chorar a perda, mas para discutir quem ficaria com a suposta fortuna escondida do tio. No corredor frio, Bernardo empurrou Marcos com violência, exigindo saber o que um simples ajudante de chão de fábrica estava fazendo ali, e avisando que o funeral seria pago com o dinheiro trocado que encontrassem nos bolsos do morto. Clara, impaciente e usando óculos escuros de marca, reclamava da demora do médico e dizia que tinha compromissos importantes com a alta sociedade para ficar perdendo tempo com defuntos pobres. O grande dia da revelação chegou e o escritório do advogado responsável pelos bens da família estava impecável. Bernardo e Clara sentaram-se nas poltronas de couro com uma postura arrogante, sorrindo uns para os outros e trocando olhares de cumplicidade, certos de que todas as propriedades e contas bancárias do tio seriam transferidas imediatamente para os seus nomes. No canto da sala, sentado em uma cadeira simples, Marcos mantinha a cabeça baixa, segurando firmemente o velho relógio de bolso que Alberto lhe dera de lembrança. O advogado, um homem idoso de expressão severa, ajeitou os óculos sobre o nariz, abriu a pasta de couro e começou a ler o testamento em voz alta. À medida que as primeiras linhas eram pronunciadas, o sorriso confiante no rosto de Bernardo começou a evaporar lentamente. O testamento detalhava, com precisão cirúrgica, todas as vezes em que os sobrinhos haviam virado as costas para o tio, negando um copo d'água, uma visita no Natal ou um simples gesto de afeto quando Alberto mais precisou. Clara franziu a testa, sentindo o estômago revirar de ódio, e interrompeu o advogado aos gritos, perguntando onde estava a parte financeira que pertencia aos herdeiros legítimos de sangue. O advogado ergueu a mão, pedindo silêncio absoluto, e continuou a leitura implacável. Ele revelou que Alberto, cansado da ganância e da falsidade dos parentes, havia vendido todas as suas propriedades em segredo anos antes e transferido integralmente o seu patrimônio, incluindo investimentos milionários e imóveis comerciais na avenida principal da cidade, para o único homem que cuidou dele com amor sincero. Um grito de pura histeria ecoou pela sala quando Bernardo se levantou de um salto, esmurrando a madeira da mesa e chamando o advogado de corrupto e golpista. Clara levou as mãos à cabeça, boquiaberta e pálida como um papel, incapaz de acreditar que a fortuna havia escapado por entre seus dedos gananciosos para parar nas mãos do homem que eles tanto desprezavam. O advogado, com total serenidade, retirou o envelope amarelo que Marcos havia trazido e o colocou sobre a mesa, provando com documentos oficiais e assinaturas reconhecidas em cartório que tudo era legal e definitivo. Marcos levantou-se devagar, com os olhos brilhando de emoção, e olhou para os antigos patrões arrogantes que agora viam o castelo de ilusões desabar diante de seus próprios olhos. Sem conseguir pronunciar uma única palavra de defesa, Bernardo e Clara viraram as costas e correram para fora do escritório, humilhados e derrotados pela própria maldade. Naquele instante, Marcos compreendeu que a justiça tarda, mas não falha, e que o verdadeiro valor de uma vida se mede pelo amor que deixamos plantado no coração dos outros.",
+  "shorts": [
+    {
+      "title": "A humilhação na oficina #shorts",
+      "hook": "Bernardo cruzou os braços, olhou ao redor com nojo e disparou suas habituais ofensas, dizendo que o tio fedia a graxa e que era uma vergonha para o sobrenome da família morar naquele buraco esquecido por Deus."
+    },
+    {
+      "title": "A virada no testamento #shorts",
+      "hook": "Ele revelou que Alberto, cansado da ganância e da falsidade dos parentes, havia vendido todas as suas propriedades em segredo anos antes e transferido integralmente o seu patrimônio, incluindo investimentos milionários e imóveis comerciais na avenida principal da cidade, para o único homem que cuidou dele com amor sincero."
+    }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "theme_id": "heranca",
+  "theme": "Herança e família interesseira: filhos adultos, irmãos ou cunhados desprezam um parente simples ou idoso; na leitura do testamento, descobre-se quem realmente cuidou da família."
+}
