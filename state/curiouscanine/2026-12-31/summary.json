@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-31",
+  "title": "Why Does Your Dog Have Backward Ears? (What It Really Means)",
+  "word": "EARS",
+  "provider": "gemini:gemini-3.5-flash-lite",
+  "long_duration": 281.35,
+  "shorts_durations": [
+    23.57,
+    19.54,
+    18.52,
+    17.51,
+    17.53
+  ],
+  "music": "calm-sketch-for-piano.mp3",
+  "images_rejected": 13,
+  "images_refilled": 6,
+  "fixes": [
+    "Section 0 word count 76 out of range [95, 110], rewriting...",
+    "Section 3 word count 66 out of range [75, 92], rewriting...",
+    "Section 4 word count 67 out of range [75, 92], rewriting...",
+    "Section 5 word count 68 out of range [75, 92], rewriting...",
+    "Section 6 word count 67 out of range [75, 92], rewriting...",
+    "Section 7 word count 68 out of range [75, 92], rewriting...",
+    "Section 8 word count 63 out of range [75, 92], rewriting..."
+  ]
+}
