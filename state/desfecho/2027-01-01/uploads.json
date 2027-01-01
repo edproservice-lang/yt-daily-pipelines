@@ -1,0 +1,36 @@
+{
+  "shorts": {
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/desfecho/2027-01-01/shorts/01.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "WEG9HuibavE",
+      "url": "https://youtu.be/WEG9HuibavE",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2027-01-02T14:30:00Z",
+      "publish_at": "2027-01-02T14:30:00Z",
+      "full_url": "https://youtu.be/YnpxofvhIFA",
+      "link_comment_pending": true
+    },
+    "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/desfecho/2027-01-01/shorts/02.mp4": {
+      "containsSyntheticMedia": true,
+      "id": "H-ADqd7-7E8",
+      "url": "https://youtu.be/H-ADqd7-7E8",
+      "requested": "public",
+      "privacy": "private",
+      "forced_private": false,
+      "publishAt": "2027-01-02T21:30:00Z",
+      "publish_at": "2027-01-02T21:30:00Z",
+      "full_url": "https://youtu.be/YnpxofvhIFA",
+      "link_comment_pending": true
+    }
+  },
+  "full": {
+    "containsSyntheticMedia": true,
+    "id": "YnpxofvhIFA",
+    "url": "https://youtu.be/YnpxofvhIFA",
+    "requested": "public",
+    "privacy": "public",
+    "forced_private": false
+  }
+}
