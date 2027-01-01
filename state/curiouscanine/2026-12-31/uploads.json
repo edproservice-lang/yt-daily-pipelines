@@ -24,7 +24,9 @@
       "publishAt": "2027-01-01T00:28:09Z",
       "publish_at": "2027-01-01T00:28:09Z",
       "full_url": "https://youtu.be/i6xxuoRw744",
-      "link_comment_pending": true
+      "link_comment": {
+        "id": "UgzBygkJFNNOWgUW2EJ4AaABAg"
+      }
     },
     "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-31/short3.mp4": {
       "containsSyntheticMedia": true,
@@ -36,7 +38,9 @@
       "publishAt": "2027-01-01T03:30:00Z",
       "publish_at": "2027-01-01T03:30:00Z",
       "full_url": "https://youtu.be/i6xxuoRw744",
-      "link_comment_pending": true
+      "link_comment": {
+        "id": "UgxTSH5mbT3hzS6w-7x4AaABAg"
+      }
     },
     "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-31/short4.mp4": {
       "containsSyntheticMedia": true,
@@ -48,7 +52,9 @@
       "publishAt": "2027-01-01T13:00:00Z",
       "publish_at": "2027-01-01T13:00:00Z",
       "full_url": "https://youtu.be/i6xxuoRw744",
-      "link_comment_pending": true
+      "link_comment": {
+        "id": "Ugx-425sOfZ2BrISiA14AaABAg"
+      }
     },
     "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2026-12-31/short5.mp4": {
       "containsSyntheticMedia": true,
@@ -60,7 +66,9 @@
       "publishAt": "2027-01-01T16:15:00Z",
       "publish_at": "2027-01-01T16:15:00Z",
       "full_url": "https://youtu.be/i6xxuoRw744",
-      "link_comment_pending": true
+      "link_comment": {
+        "id": "Ugzt0cA9WTO3EsPZS3l4AaABAg"
+      }
     }
   },
   "full": {

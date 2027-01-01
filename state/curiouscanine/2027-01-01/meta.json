@@ -1,0 +1,106 @@
+{
+ "long": {
+  "file": "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2027-01-01/long.mp4",
+  "thumb": "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2027-01-01/thumb.jpg",
+  "title": "Why Does Your Dog Paw at You? (What It Really Means)",
+  "description": "Why does my dog paw at you so persistently throughout the day? Discover the fascinating reasons behind this charming everyday canine habit.\n\nComment PAW if your dog does this too!\n\nChapters:\n0:00 The Gentle Touch\n0:31 Subscribe and Engage\n0:44 Seeking Gentle Attention\n1:13 Emotional Connection\n1:40 Expressing Desires\n2:07 Social Empathy\n2:33 Learned Routines\n2:58 Playful Invitations\n3:23 Establishing Territory\n3:50 Warm Wrap Up\n\n#dogbehavior #dogs #doglovers #dogfacts #curiouscaninefacts\n\nPhoto credits:\nPixabay (Pixabay License): dimitrisvetsikas1969, anaterate, HRDL, JACLOU-DL, mtajmr, Surprising_Media, Pexels, MiStr31, Pezibear, 23291781, congerdesign, hoaihungtv, paula_soliver, Peterzikas, Thecheapshot, Adree85, ubert, schmitma1, winterseitler, StockSnap, raincarnation40, 825545, Sinawa, huoadg5888, hs-photografie, Mylene2401, Helix_Games, photozzz, balouriarajesh, Sandra-Gabriel\nUnsplash (Unsplash License): Cristina Anne Costello, Anna Khromova, Evgeny Karpov, Max Bvp, Blake Wisz, Elliott Rothman, Aurelie Tack, Michał Robak, Simon Moog, Mariest, Petr, Destiny Wiens, Tamas Pap, Jon Sailer, Shane, Jamie Street, Chewy\nPhoto by Wonderlane (CC BY 2.0) — https://www.flickr.com/photos/71401718@N00/13616426003\nPhoto (CC0) — https://www.rawpixel.com/image/6042671/photo-image-public-domain-hand-person\nMusic: Sincere Love by Monplaisir (Relaxing Ukulele), CC0 via FreePD.",
+  "tags": [
+   "curious canine facts",
+   "dog behavior",
+   "dog pawing",
+   "why do dogs paw",
+   "dog body language",
+   "canine communication",
+   "pet care",
+   "dog habits",
+   "understanding dogs",
+   "dog training tips",
+   "happy dogs",
+   "dog secrets",
+   "smart dogs",
+   "puppy behavior",
+   "dog facts"
+  ],
+  "duration_s": 267.43,
+  "voice": "en-US-AvaNeural",
+  "visibility": "public",
+  "language": "en",
+  "playlist": "Why Dogs Do That",
+  "music": "sincere-love-ukulele.mp3"
+ },
+ "comment_word": "PAW",
+ "pinned_comment": "When does your dog do this the most? Let us know and comment PAW",
+ "chapters": [
+  "0:00 The Gentle Touch",
+  "0:31 Subscribe and Engage",
+  "0:44 Seeking Gentle Attention",
+  "1:13 Emotional Connection",
+  "1:40 Expressing Desires",
+  "2:07 Social Empathy",
+  "2:33 Learned Routines",
+  "2:58 Playful Invitations",
+  "3:23 Establishing Territory",
+  "3:50 Warm Wrap Up"
+ ],
+ "shorts": [
+  {
+   "file": "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2027-01-01/short1.mp4",
+   "title": "Why your dog paws at your hand #shorts",
+   "description": "Full video: LONG_URL\n\nWatch this adorable moment unfold right now! 🐾\n\n#shorts #dogs #dogbehavior #dogfacts",
+   "duration_s": 21.34,
+   "chunks": [
+    5,
+    6
+   ],
+   "related_video": "long",
+   "visibility": "public"
+  },
+  {
+   "file": "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2027-01-01/short2.mp4",
+   "title": "Why your dog touches you with a paw #shorts",
+   "description": "Full video: LONG_URL\n\nThey are trying to tell you something special! ✨\n\n#shorts #dogs #dogbehavior #dogfacts",
+   "duration_s": 21.58,
+   "chunks": [
+    8,
+    9
+   ],
+   "related_video": "long",
+   "visibility": "public"
+  },
+  {
+   "file": "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2027-01-01/short3.mp4",
+   "title": "Your dog loves doing this cute thing #shorts",
+   "description": "Full video: LONG_URL\n\nDiscover the secret meaning behind the touch! ❤️\n\n#shorts #dogs #dogbehavior #dogfacts",
+   "duration_s": 21.08,
+   "chunks": [
+    11,
+    12
+   ],
+   "related_video": "long",
+   "visibility": "public"
+  },
+  {
+   "file": "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2027-01-01/short4.mp4",
+   "title": "Why your dog reaches out to you #shorts",
+   "description": "Full video: LONG_URL\n\nSuch a sweet way to show affection! 🐶\n\n#shorts #dogs #dogbehavior #dogfacts",
+   "duration_s": 17.17,
+   "chunks": [
+    15
+   ],
+   "related_video": "long",
+   "visibility": "public"
+  },
+  {
+   "file": "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2027-01-01/short5.mp4",
+   "title": "Why your dog acts so sweet at home #shorts",
+   "description": "Full video: LONG_URL\n\nYou will love knowing the real reason! 🌟\n\n#shorts #dogs #dogbehavior #dogfacts",
+   "duration_s": 21.46,
+   "chunks": [
+    18,
+    19
+   ],
+   "related_video": "long",
+   "visibility": "public"
+  }
+ ]
+}
