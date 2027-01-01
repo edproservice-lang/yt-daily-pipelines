@@ -10,7 +10,9 @@
       "publishAt": "2027-01-01T21:48:53Z",
       "publish_at": "2027-01-01T21:48:53Z",
       "full_url": "https://youtu.be/ge2Mvj_-QxY",
-      "link_comment_pending": true
+      "link_comment": {
+        "id": "Ugx_h6MmU8qtgX2iUN94AaABAg"
+      }
     },
     "/home/runner/work/yt-daily-pipelines/yt-daily-pipelines/work/curiouscanine/2027-01-01/short2.mp4": {
       "containsSyntheticMedia": true,
